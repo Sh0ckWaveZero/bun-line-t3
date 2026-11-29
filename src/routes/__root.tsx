@@ -142,17 +142,23 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     links: [
       { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "64x64" },
       { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
-      // Noto Sans Thai — Google Fonts
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      // Noto Sans Thai โหลดจาก @font-face ใน fonts.css (self-hosted) — ไม่มี
+      // Google Fonts CSS ที่ render-blocking อีกแล้ว; preload เฉพาะ subset thai +
+      // latin ที่ข้อความ first-paint ทุกหน้าใช้จริง (modern-web-guidance: preload
+      // เฉพาะ critical fonts, ห้าม preload ทุก font)
       {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
+        rel: "preload",
+        href: "/fonts/noto-sans-thai-var-thai.woff2",
+        as: "font",
+        type: "font/woff2",
         crossOrigin: "anonymous",
       },
       {
-        rel: "stylesheet",
-        // Silkscreen = ฟอนต์ pixel (latin/ตัวเลข) ใช้ในหน้า Planning Poker ธีม pixel
-        href: "https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&family=Silkscreen:wght@400;700&family=Syne:wght@400;600;700;800&display=swap",
+        rel: "preload",
+        href: "/fonts/noto-sans-thai-var-latin.woff2",
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
       },
       {
         rel: "manifest",

@@ -206,8 +206,9 @@ export function buildCspReportOnly(
   const directives = [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    // fonts เป็น self-hosted ทั้งหมดแล้ว — ไม่ต้องยอม Google Fonts origins
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     // LINE CDN avatars + blob: (โลโก้/ลายมือชื่อ onsite-report)
     "img-src 'self' data: blob: https:",
     "media-src 'self'",
@@ -334,11 +335,59 @@ async function findStaticFile(requestPath: string) {
 }
 
 function getCacheControl(requestPath: string) {
-  if (requestPath.startsWith("/assets/")) {
+  // /fonts/ = self-hosted woff2 ที่เปลี่ยนเมื่อเปลี่ยนชื่อไฟล์เท่านั้น — ถ้า
+  // จะสลับไฟล์ฟอนต์ให้เปลี่ยนชื่อ (cache-bust) เพราะ immutable กัน 1 ปี
+  if (requestPath.startsWith("/assets/") || requestPath.startsWith("/fonts/")) {
     return "public, max-age=31536000, immutable";
   }
 
   return "public, max-age=3600";
+}
+
+// ─── Pre-compressed static assets (modern-web-guidance: performance CRP) ────
+// scripts/build/compress-assets.ts (รันท้าย `bun run build`) สร้างคู่ .br/.gz
+// ของทุก text asset ใน dist/client — Bun.serve ไม่มี auto-compression ในตัว
+// เดิม CSS 245 KiB / JS 534 KiB ถูกส่งแบบ uncompressed ทำให้ render-blocking
+// ราว 1.7s ใน Lighthouse
+const COMPRESSED_VARIANTS = [
+  { encoding: "br", extension: ".br" },
+  { encoding: "gzip", extension: ".gz" },
+] as const;
+
+// format ที่บีบอัดตัวเองอยู่แล้ว (font/รูป) ไม่สร้าง variant — อย่าเสิร์ฟ .br ให้
+const COMPRESSIBLE_EXTENSIONS = new Set([
+  ".js",
+  ".css",
+  ".html",
+  ".svg",
+  ".json",
+  ".txt",
+  ".xml",
+  ".webmanifest",
+]);
+
+export function getAcceptedEncodings(request: Request): string[] {
+  const header = request.headers.get("accept-encoding")?.toLowerCase() ?? "";
+  const qualities = new Map<string, number>();
+  for (const token of header.split(",")) {
+    const [name, ...params] = token.trim().split(";");
+    if (!name) continue;
+    const qualityParam = params.find((param) => /^\s*q\s*=/.test(param));
+    const value = qualityParam?.split("=")[1]?.trim();
+    const quality = value === undefined ? 1 : Number(value);
+    qualities.set(
+      name.trim(),
+      Number.isFinite(quality) && quality >= 0 && quality <= 1 ? quality : 0,
+    );
+  }
+
+  return COMPRESSED_VARIANTS.map(({ encoding }) => ({
+    encoding,
+    quality: qualities.get(encoding) ?? qualities.get("*") ?? 0,
+  }))
+    .filter(({ quality }) => quality > 0)
+    .sort((a, b) => b.quality - a.quality)
+    .map(({ encoding }) => encoding);
 }
 
 async function serveStaticFile(request: Request) {
@@ -360,12 +409,42 @@ async function serveStaticFile(request: Request) {
 
   const headers = new Headers({
     "Cache-Control": getCacheControl(requestPath),
-    "Content-Length": String(staticFile.size),
     "Content-Type":
       contentTypes[path.extname(staticFile.filePath).toLowerCase()] ??
       "application/octet-stream",
     "Last-Modified": staticFile.mtime.toUTCString(),
+    // คอนเทนต์เดียวกันอาจได้ compressed/plain ต่างกัน — proxy ต้อง cache แยก
+    Vary: "Accept-Encoding",
   });
+
+  const acceptedEncodings = getAcceptedEncodings(request);
+
+  if (COMPRESSIBLE_EXTENSIONS.has(path.extname(staticFile.filePath))) {
+    for (const encoding of acceptedEncodings) {
+      const variant = COMPRESSED_VARIANTS.find(
+        (item) => item.encoding === encoding,
+      );
+      if (!variant) continue;
+
+      const variantPath = `${staticFile.filePath}${variant.extension}`;
+
+      try {
+        const variantStat = await stat(variantPath);
+        headers.set("Content-Encoding", variant.encoding);
+        headers.set("Content-Length", String(variantStat.size));
+
+        if (request.method === "HEAD") {
+          return new Response(null, { headers });
+        }
+
+        return new Response(Bun.file(variantPath), { headers });
+      } catch {
+        continue;
+      }
+    }
+  }
+
+  headers.set("Content-Length", String(staticFile.size));
 
   if (request.method === "HEAD") {
     return new Response(null, { headers });
