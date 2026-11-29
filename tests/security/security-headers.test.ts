@@ -3,7 +3,24 @@ import {
   buildSecurityHeaders,
   buildCspReportOnly,
   buildReportingEndpoints,
+  getAcceptedEncodings,
 } from "../../server";
+
+describe("Accept-Encoding", () => {
+  const accepted = (value: string) =>
+    getAcceptedEncodings(
+      new Request("http://localhost/", {
+        headers: { "Accept-Encoding": value },
+      }),
+    );
+
+  it("excludes rejected encodings and honors preference order", () => {
+    expect(accepted("br;q=0, gzip")).toEqual(["gzip"]);
+    expect(accepted("br;q=0.2, gzip;q=0.8")).toEqual(["gzip", "br"]);
+    expect(accepted("*;q=0.5, br;q=0")).toEqual(["gzip"]);
+    expect(accepted("br;q=invalid")).toEqual([]);
+  });
+});
 
 describe("buildSecurityHeaders", () => {
   it("always sets clickjacking + baseline companion headers", () => {
@@ -49,9 +66,12 @@ describe("buildCspReportOnly", () => {
     expect(policy).toContain("object-src 'none'");
     expect(policy).toContain("base-uri 'self'");
     expect(policy).toContain("form-action 'self'");
-    // blob: PDF preview + Google Fonts ต้องยังผ่าน
+    // blob: PDF preview ต้องยังผ่าน; font เป็น self-hosted แล้ว — ห้ามมี
+    // Google Fonts origins หลงเหลืออยู่ (modern-web-guidance: performance)
     expect(policy).toContain("frame-src 'self' blob:");
-    expect(policy).toContain("https://fonts.gstatic.com");
+    expect(policy).toContain("font-src 'self'");
+    expect(policy).not.toContain("fonts.googleapis.com");
+    expect(policy).not.toContain("fonts.gstatic.com");
   });
 
   it("อ้าง report-to endpoint เมื่อกำหนดชื่อ", () => {
