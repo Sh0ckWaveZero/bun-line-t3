@@ -3217,6 +3217,239 @@ dialog::backdrop {
   translate: 2px 2px;
   box-shadow: 1px 1px 0 0 color-mix(in oklab, var(--primary) 45%, transparent);
 }
+
+/* Aura Clash ki input: the canvas shader is mounted only while focused. */
+.poker-aura-input {
+  --poker-aura-main: #b34cff;
+  --poker-aura-deep: #41138c;
+  --poker-aura-bright: #8b2cfc;
+}
+.poker-aura-input[data-aura-theme="thunder"] {
+  --poker-aura-main: #24f0ff;
+  --poker-aura-deep: #0e4c86;
+  --poker-aura-bright: #146b80;
+}
+.poker-aura-input[data-aura-theme="solar"] {
+  --poker-aura-main: #ff3454;
+  --poker-aura-deep: #7a0c26;
+  --poker-aura-bright: #ac2534;
+}
+:is(.poker-pixel, .poker-menu-pixel) .poker-aura-input:focus-within {
+  z-index: 2;
+}
+:is(.poker-pixel, .poker-menu-pixel) .poker-aura-input:focus-within input {
+  position: relative;
+  z-index: 2;
+  color: #f8f5ff;
+  caret-color: #fff;
+  background: #11152d;
+  border: 2px solid var(--poker-aura-main);
+  border-radius: 12px !important;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--poker-aura-main) 65%, transparent), inset 0 0 12px color-mix(in srgb, var(--poker-aura-main) 20%, transparent);
+}
+:is(.poker-pixel, .poker-menu-pixel) .poker-aura-input:focus-within input::placeholder {
+  color: #c9c2df;
+}
+:is(.poker-pixel, .poker-menu-pixel) .poker-aura-input .poker-aura-combo {
+  position: absolute;
+  z-index: 4;
+  top: -34px;
+  right: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 2px solid #eee4ff;
+  border-radius: 7px !important;
+  background: linear-gradient(125deg, #100e22, var(--poker-aura-deep) 65%, var(--poker-aura-bright));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--poker-aura-main) 70%, transparent);
+  color: white;
+  font: italic 900 10px/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-shadow: -1px -1px #0d0a16, 2px 2px #0d0a16;
+  pointer-events: none;
+  transform: skewX(-10deg);
+  visibility: hidden;
+}
+:is(.poker-pixel, .poker-menu-pixel) .poker-aura-input:focus-within .poker-aura-combo { visibility: visible; }
+:is(.poker-pixel, .poker-menu-pixel) .poker-aura-input .poker-aura-combo * {
+  font-family: system-ui, sans-serif;
+}
+.poker-aura-combo strong {
+  font-size: 23px;
+  letter-spacing: 0;
+}
+.poker-aura-pebbles {
+  position: absolute;
+  inset: -38px -12px 0;
+  z-index: 3;
+  pointer-events: none;
+  visibility: hidden;
+}
+.poker-aura-input:focus-within .poker-aura-pebbles { visibility: visible; }
+.poker-aura-pebbles i {
+  position: absolute;
+  top: 16px;
+  left: 4%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #201932;
+  background: #9c8da7;
+  animation: poker-aura-float 1.6s ease-in-out infinite alternate;
+  transform: rotate(25deg);
+}
+.poker-aura-pebbles i:nth-child(2) { left: 18%; top: 4px; animation-delay: -0.5s; }
+.poker-aura-pebbles i:nth-child(3) { left: 37%; top: 12px; animation-delay: -1s; }
+.poker-aura-pebbles i:nth-child(4) { left: 61%; top: 3px; animation-delay: -0.3s; }
+.poker-aura-pebbles i:nth-child(5) { left: 82%; top: 14px; animation-delay: -0.8s; }
+.poker-aura-pebbles i:nth-child(6) { left: 96%; top: 6px; animation-delay: -1.2s; }
+@keyframes poker-aura-float {
+  from { transform: translateY(5px) rotate(25deg); }
+  to { transform: translateY(-7px) rotate(55deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poker-aura-pebbles { display: none; }
+}
+
+/* Guard Crush check, adapted from Aura Clash UI (MIT). */
+.poker-checkbox-chain {
+  --chain-primary: #a84dff;
+  --chain-accent: #f056ff;
+  --chain-deep: #4c129e;
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+}
+.poker-checkbox-chain[data-aura-theme="thunder"] {
+  --chain-primary: #24f0ff;
+  --chain-accent: #ffca2c;
+  --chain-deep: #0e4c86;
+}
+.poker-checkbox-chain[data-aura-theme="solar"] {
+  --chain-primary: #ff3454;
+  --chain-accent: #ffbe2e;
+  --chain-deep: #7a0c26;
+}
+.poker-checkbox-chain[data-chain-active="true"] {
+  z-index: 2;
+}
+.poker-checkbox-chain .poker-chain-row {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+.poker-checkbox-chain[data-chain-active="true"] .poker-chain-row {
+  padding: 0.5rem;
+  color: #fff;
+  background: #11152d;
+  border: 2px solid var(--chain-primary);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--chain-primary) 65%, transparent);
+}
+.poker-checkbox-chain[data-chain-active="true"] .poker-chain-row:first-of-type {
+  border-color: #ffcf38;
+}
+.poker-pixel .poker-checkbox-chain .poker-chain-banner {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  top: -25px;
+  padding: 4px 10px;
+  border: 2px solid white;
+  border-radius: 6px !important;
+  background: linear-gradient(120deg, var(--chain-deep), var(--chain-primary));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--chain-primary) 70%, transparent);
+  color: white;
+  font: italic 900 11px/1 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-shadow: 1px 2px #100e22;
+  pointer-events: none;
+  transform: skewX(-10deg);
+  animation: poker-chain-entrance 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes poker-chain-entrance {
+  from { opacity: 0; transform: translateY(10px) scale(0.75) skewX(-10deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) skewX(-10deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .poker-pixel .poker-checkbox-chain .poker-chain-banner { animation: none; }
+}
+.poker-golden-checkbox > button {
+  z-index: 1;
+}
+.poker-crystal-guard {
+  position: absolute;
+  z-index: 0;
+  left: -16px;
+  top: -16px;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 7px rgba(56, 228, 255, 0.8));
+  transition: opacity 80ms ease-out;
+}
+.poker-golden-checkbox button[data-state="checked"] ~ .poker-crystal-guard {
+  opacity: 0;
+}
+.poker-guard-crush-sfx {
+  position: absolute;
+  z-index: 3;
+  left: 24px;
+  top: -30px;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  color: #ffcf38;
+  font-size: 17px;
+  font-weight: 900;
+  text-shadow: -2px -2px #141022, 2px 2px #141022, 0 0 8px #e8194a;
+}
+.poker-golden-checkbox button[data-state="checked"] ~ .poker-guard-crush-sfx {
+  animation: poker-guard-crush-sfx 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes poker-guard-crush-sfx {
+  0% { opacity: 0; transform: translateY(8px) scale(0.65) rotate(-10deg); }
+  15% { opacity: 1; transform: translateY(0) scale(1) rotate(-10deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px) scale(1) rotate(-10deg); }
+}
+.poker-pixel .poker-golden-checkbox button[data-state="checked"] {
+  border-color: #ffcf38;
+  background: #221c14;
+  box-shadow: 0 0 12px rgba(255, 207, 56, 0.72), inset 0 0 8px rgba(255, 207, 56, 0.28);
+}
+.poker-golden-checkbox button[data-state="checked"] > span {
+  visibility: hidden;
+}
+.poker-golden-check {
+  position: absolute;
+  z-index: 2;
+  left: -6px;
+  top: -9px;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 207, 56, 0.85));
+}
+.poker-golden-check path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 76;
+  stroke-dashoffset: 76;
+  transition: stroke-dashoffset 185ms cubic-bezier(0.18, 0.9, 0.25, 1);
+}
+.poker-golden-checkbox button[data-state="checked"] ~ .poker-golden-check path {
+  stroke-dashoffset: 0;
+}
+.poker-golden-check-ink { stroke: #0d0a16; stroke-width: 9.2; }
+.poker-golden-check-hot { stroke: #ffbe2e; stroke-width: 6.4; transition-delay: 14ms !important; }
+.poker-golden-check-core { stroke: #fffde6; stroke-width: 2.6; transition-delay: 28ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  .poker-golden-check path { transition: none; }
+  .poker-crystal-guard { transition: none; }
+  .poker-golden-checkbox button[data-state="checked"] ~ .poker-guard-crush-sfx { animation: none; }
+}
 .poker-pixel input,
 .poker-pixel details {
   box-shadow: 3px 3px 0 0 color-mix(in oklab, var(--primary) 22%, transparent);

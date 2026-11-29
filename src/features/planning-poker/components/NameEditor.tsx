@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { PixelEdit } from "@/features/planning-poker/components/pixel-icons";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PokerInput as Input } from "./PokerInput";
 import { Label } from "@/components/ui/label";
 import { POKER_LIMITS } from "../constants";
 

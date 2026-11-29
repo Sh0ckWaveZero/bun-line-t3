@@ -1,10 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { PixelCode, PixelDice, PixelPlus } from "@/features/planning-poker/components/pixel-icons";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+import { PokerCheckbox as Checkbox } from "../components/PokerCheckbox";
+import { PokerInput as Input } from "../components/PokerInput";
+import { SoundToggle } from "../components/SoundToggle";
+import { AuraThemeSelector } from "../components/AuraThemeSelector";
+import { PokerCheckboxChain } from "../components/PokerCheckboxChain";
+import { PokerSubmitButton } from "../components/PokerSubmitButton";
+import { useVoteSound } from "../hooks/useVoteSound";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
@@ -57,6 +61,7 @@ const CreateRoomCard = () => {
   const [observersCanControl, setObserversCanControl] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { playChainSound, stopChainSound } = useVoteSound();
 
   // ผู้สร้างเป็นผู้สังเกตการณ์ + ปิดสิทธิ์ผู้สังเกตการณ์ = ผู้สร้างเปิดไพ่ในห้องตัวเองไม่ได้
   const isCreatorLockedOut = isSpectator && !observersCanControl;
@@ -150,28 +155,39 @@ const CreateRoomCard = () => {
               </p>
             </div>
           ) : null}
-          <div className="flex items-center gap-2">
+          <PokerCheckboxChain isComplete={isSpectator && observersCanControl}>
+          <div className="poker-chain-row flex items-center gap-2">
             <Checkbox
               id="poker-create-spectator"
+              guardCrush
               checked={isSpectator}
-              onCheckedChange={(checked) => setIsSpectator(checked === true)}
+              onCheckedChange={(checked) => {
+                const next = checked === true;
+                if (next && observersCanControl) playChainSound();
+                if (!next) stopChainSound();
+                setIsSpectator(next);
+              }}
             />
             <Label htmlFor="poker-create-spectator">
               I&apos;m facilitating — I won&apos;t vote
             </Label>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="poker-chain-row flex items-center gap-2">
             <Checkbox
               id="poker-create-observers-control"
               checked={observersCanControl}
-              onCheckedChange={(checked) =>
-                setObserversCanControl(checked === true)
-              }
+              onCheckedChange={(checked) => {
+                const next = checked === true;
+                if (next && isSpectator) playChainSound();
+                if (!next) stopChainSound();
+                setObserversCanControl(next);
+              }}
             />
             <Label htmlFor="poker-create-observers-control">
               Spectators can reveal and start new rounds
             </Label>
           </div>
+          </PokerCheckboxChain>
           {isCreatorLockedOut ? (
             <p role="alert" className="text-destructive text-sm">
               If you don&apos;t vote and this room doesn&apos;t let spectators
@@ -184,14 +200,14 @@ const CreateRoomCard = () => {
               {error}
             </p>
           ) : null}
-          <Button
+          <PokerSubmitButton
             type="submit"
             id="poker-create-submit"
             disabled={isBusy || !name.trim() || isCreatorLockedOut}
             className="w-full"
           >
             Create room
-          </Button>
+          </PokerSubmitButton>
         </form>
       </CardContent>
     </Card>
@@ -234,7 +250,7 @@ const JoinByCodeCard = () => {
               className="text-center font-mono text-lg tracking-widest"
             />
           </div>
-          <Button
+          <PokerSubmitButton
             type="submit"
             id="poker-join-submit"
             variant="outline"
@@ -242,7 +258,7 @@ const JoinByCodeCard = () => {
             className="w-full"
           >
             Join room
-          </Button>
+          </PokerSubmitButton>
           <p className="text-muted-foreground text-xs">
             No sign-in needed — the room code is enough to watch and vote
           </p>
@@ -269,6 +285,7 @@ export const PlanningPokerPage = () => (
         Estimate story points together in real time — hidden votes, revealed all at once
       </p>
     </header>
+    <div className="flex flex-wrap items-center justify-center gap-3"><AuraThemeSelector /><SoundToggle /></div>
     <div className="grid gap-4 md:grid-cols-2">
       <CreateRoomCard />
       <JoinByCodeCard />
