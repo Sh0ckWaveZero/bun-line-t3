@@ -15,7 +15,9 @@ import {
 } from "@/features/planning-poker/components/pixel-icons";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { PokerInput as Input } from "../components/PokerInput";
+import { SoundToggle } from "../components/SoundToggle";
+import { AuraThemeSelector } from "../components/AuraThemeSelector";
 import { Label } from "@/components/ui/label";
 import {
   Popover,
@@ -728,6 +730,8 @@ export const PlanningPokerRoomPage = () => {
         onLeave={() => void poker.leave()}
         onSaveStory={handleSaveStory}
       />
+
+      <div className="flex flex-wrap items-center justify-center gap-3"><AuraThemeSelector /><SoundToggle /></div>
 
       {poker.actionError ? (
         <p

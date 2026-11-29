@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { PixelEye, PixelLogin } from "@/features/planning-poker/components/pixel-icons";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+import { PokerCheckbox as Checkbox } from "./PokerCheckbox";
+import { PokerSubmitButton } from "./PokerSubmitButton";
+import { PokerInput as Input } from "./PokerInput";
 import { Label } from "@/components/ui/label";
 import { POKER_LIMITS } from "../constants";
 import { useSavedName } from "../hooks/usePokerStorage";
@@ -62,7 +62,7 @@ export const JoinRoomForm = ({ isBusy, onJoin }: JoinRoomFormProps) => {
               Just watching (no vote)
             </Label>
           </div>
-          <Button
+          <PokerSubmitButton
             type="submit"
             id="poker-join-submit"
             disabled={isBusy || !name.trim()}
@@ -70,7 +70,7 @@ export const JoinRoomForm = ({ isBusy, onJoin }: JoinRoomFormProps) => {
           >
             <PixelLogin aria-hidden="true" />
             Join room
-          </Button>
+          </PokerSubmitButton>
         </form>
       </CardContent>
     </Card>
