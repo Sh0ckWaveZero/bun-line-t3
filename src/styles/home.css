@@ -501,22 +501,7 @@
   color: var(--hp-footer);
 }
 
-/* ── Entrance animation ──────────────────────────────────────────────────── */
-@keyframes home-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ── Motion opt-in (modern-web-guidance: motion) ───────────────────────────
-   สถานะคงที่คือสถานะสุดท้ายที่มองเห็นได้ — animation ทั้งหมดของหน้านี้เปิดเฉพาะ
-   กับผู้ใช้ที่ "ไม่ได้" ตั้ง reduced motion ส่วน home-reveal ต้องอยู่ใน media
-   นี้ทั้ง opacity: 0 (สถานะเริ่ม) ด้วย ไม่งั้นเนื้อหาจะโดนซ่อนถาวรถ้าไม่มี animation */
+/* ── Motion opt-in ───────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
   .home-page:not(.dark) .home-aurora {
     animation: aurora-pulse-light 20s ease-in-out infinite alternate;
@@ -528,20 +513,5 @@
 
   .home-aurora-blob {
     animation: aurora-blob-float 30s ease-in-out infinite;
-  }
-
-  .home-title {
-    opacity: 0;
-    animation: home-reveal 1s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
-  }
-
-  .home-login-wrapper {
-    opacity: 0;
-    animation: home-reveal 1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
-  }
-
-  .home-card {
-    opacity: 0;
-    animation: home-reveal 1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
   }
 }
