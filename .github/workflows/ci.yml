@@ -76,3 +76,24 @@ jobs:
       - name: เก็บ log เมื่อพัง
         if: failure()
         run: docker logs app-ci 2>&1 || true
+
+  scale-listener:
+    name: Build scale-listener image (linux/arm64)
+    # builder stage compile native module ของ noble และตรวจว่า require ได้
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build scale-listener image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.scale-listener
+          platforms: linux/arm64
+          load: true
+          tags: bun-line-t3-scale-listener:ci
+          cache-from: type=gha,scope=scale-listener-arm64
+          cache-to: type=gha,mode=max,scope=scale-listener-arm64
+      - name: ตรวจ noble ใน runtime image
+        run: docker run --rm --entrypoint bun bun-line-t3-scale-listener:ci -e "require('@stoprocent/noble'); console.log('✅ noble loads in runtime image')"
