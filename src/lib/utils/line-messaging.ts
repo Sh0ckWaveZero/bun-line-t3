@@ -2,6 +2,7 @@ import { env } from "@/env.mjs";
 import { promises as fs } from "fs";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
+import { loadSharp } from "@/lib/utils/load-sharp.server";
 import type {
   LineMessage,
   FlexCarouselMessage,
@@ -124,7 +125,7 @@ async function processImageBuffers(
   let previewBuffer: Buffer;
 
   try {
-    const sharp = (await import("sharp")).default;
+    const sharp = loadSharp();
     previewBuffer = await sharp(imageBuffer)
       .resize(640, 640, {
         fit: "inside",

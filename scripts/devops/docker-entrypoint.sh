@@ -1,22 +1,16 @@
 #!/bin/sh
-# 🚀 Docker Entrypoint Script สำหรับ Bun + TanStack Start + Prisma v7
+# 🚀 Docker Entrypoint Script สำหรับ compiled server (bun compile) + TanStack Start
 
 set -e
 
 echo "🔍 Verifying runtime environment..."
 
-# Check for Prisma v7 client (supports both custom alias and default location)
-if [ ! -d "prisma/generated/client" ] && [ ! -d "node_modules/@prisma/client" ]; then
-    echo "❌ Prisma Client not found (checked prisma/generated/client and node_modules/@prisma/client)"
+if [ ! -x "./bun-line-t3-server" ]; then
+    echo "❌ Compiled server binary not found"
     exit 1
 fi
 
-if [ ! -f "dist/server/server.js" ] && [ ! -f "dist/index/index.js" ]; then
-    echo "❌ TanStack Start server bundle not found"
-    exit 1
-fi
-
-if [ ! -d "dist/client" ] && [ ! -d "dist/assets" ]; then
+if [ ! -d "dist/client" ]; then
     echo "❌ TanStack Start client bundle not found"
     exit 1
 fi
@@ -26,21 +20,12 @@ echo "✅ Runtime environment verified"
 # ─────────────────────────────────────────────
 # Database Migrations
 # ─────────────────────────────────────────────
-# Migration ต้องผ่านก่อนเปิดแอป ใช้ RUN_MIGRATIONS=false เมื่อ pipeline ทำแล้ว
-if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
-    echo "🗄️ Running prisma migrate deploy..."
-    if [ ! -f node_modules/prisma/build/index.js ]; then
-        echo "❌ ไม่พบ Prisma CLI ให้รัน migration ผ่าน image target migrate ก่อน"
-        exit 1
-    fi
-    if bun node_modules/prisma/build/index.js migrate deploy; then
-        echo "✅ Database migrations applied"
-    else
-        echo "❌ Migration ล้มเหลว ยกเลิกการเปิดแอป"
-        exit 1
-    fi
-else
-    echo "⏭️ Prisma migrate deploy skipped (set RUN_MIGRATIONS=false to disable)"
+# Runtime image ไม่มี bun และ Prisma CLI แล้ว (server เป็น binary จาก bun compile)
+# migration ต้องรันผ่าน image target migrate ก่อนเปิดแอป
+if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
+    echo "❌ Runtime image รัน migration เองไม่ได้แล้ว"
+    echo "   รัน: docker compose --profile deploy run --rm migrate แล้วตั้ง RUN_MIGRATIONS=false"
+    exit 1
 fi
 
 echo "🚀 Starting TanStack Start application..."
@@ -49,4 +34,4 @@ export HOSTNAME=0.0.0.0
 export PORT=${PORT:-12914}
 
 echo "🌐 Binding to $HOSTNAME:$PORT"
-exec bun server.ts
+exec ./bun-line-t3-server
