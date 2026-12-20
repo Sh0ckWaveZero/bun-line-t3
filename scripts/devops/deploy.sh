@@ -107,9 +107,11 @@ release() {
   prune
 }
 
-# ลบ image release เก่า กัน disk ของ Pi เต็ม (ทุก deploy สร้าง tag ใหม่)
+# ลบ tag release เก่าของ repo นี้ กัน disk ของ Pi เต็ม (ทุก deploy สร้าง tag ใหม่)
 # เก็บ KEEP_RELEASES release ล่าสุดต่อ service ไว้ rollback มือ และ rollback tag ของรอบนี้
-# image ที่ container ใช้อยู่ docker rmi จะปฏิเสธเอง; prune พังไม่ทำให้ deploy ล้มเหลว
+# ใช้ docker image rm กับ tag ของ bun-line-t3-* เท่านั้น ห้ามใช้ image/builder/volume/system
+# prune เพราะกระทบบริการอื่นบน Pi; image ที่ container ใช้อยู่ docker จะปฏิเสธเอง
+# ลบไม่สำเร็จไม่ทำให้ deploy ล้มเหลว
 prune() {
   local keep="${KEEP_RELEASES:-3}"
   local repo tag kept
@@ -131,10 +133,7 @@ prune() {
       docker image rm "$repo:$tag" >/dev/null 2>&1 || true
     done < <(docker image ls "$repo" --format '{{.Tag}}' 2>/dev/null || true)
   done
-  docker image prune -f >/dev/null 2>&1 || true
-  # build cache เก่ากว่า 7 วัน; cache ล่าสุดยังอยู่ให้ build รอบถัดไปเร็ว
-  docker builder prune -f --filter until=168h >/dev/null 2>&1 || true
-  echo "🧹 ลบ image release เก่าแล้ว (เก็บ $keep release ล่าสุดต่อ service)"
+  echo "🧹 ลบ tag release เก่าแล้ว (เก็บ $keep release ล่าสุดต่อ service)"
   df -h . || true
 }
 
