@@ -37,6 +37,30 @@ export const formatDateSafe = (
 /**
  * 🕐 Safe time formatting for server-side rendering
  */
+const time24Formatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Bangkok",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/**
+ * "HH:mm" in Thailand time, built from parts.
+ *
+ * th-TH toLocaleTimeString() returns "08:00" with some ICU builds (macOS)
+ * and "08:00 น." with others (Linux, where production runs).
+ */
+const formatTime24 = (dateString: string): string => {
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) {
+    return "เวลาไม่ถูกต้อง";
+  }
+  const parts = time24Formatter.formatToParts(date);
+  const hour = parts.find((part) => part.type === "hour")?.value ?? "00";
+  const minute = parts.find((part) => part.type === "minute")?.value ?? "00";
+  return `${hour}:${minute}`;
+};
+
 export const formatTimeSafe = (
   dateString: string | Date,
   options: Intl.DateTimeFormatOptions = {},
@@ -116,12 +140,7 @@ export const dateFormatters = {
     }),
 
   // เวลาแบบ 24 ชั่วโมง เช่น "14:30"
-  time24: (dateString: string) =>
-    formatTimeSafe(dateString, {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }),
+  time24: (dateString: string) => formatTime24(dateString),
 
   // เวลาแบบ 12 ชั่วโมง เช่น "2:30 PM"
   time12: (dateString: string) =>

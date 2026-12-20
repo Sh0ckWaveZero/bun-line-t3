@@ -6,7 +6,7 @@
 # (ไม่ติดตั้ง dependency ทั้ง repo — Pi 4 RAM 4 GB)
 
 # ---- builder: bundle + compile native module ของ noble ----
-FROM oven/bun:1.4.4-slim AS builder
+FROM oven/bun:1.5.0-slim AS builder
 
 # node-gyp fallback ต้องใช้ python3/make/g++ (prebuilt linux-arm64 ใช้ไม่ได้ใน image นี้
 # ตอน deploy ครั้งก่อน) และ header ของ BlueZ
@@ -31,7 +31,7 @@ RUN bun build src/features/body-weight/listener/scale-listener.ts \
     && bun -e "require('@stoprocent/noble'); console.log('✅ noble native module loads')"
 
 # ---- runtime ----
-FROM oven/bun:1.4.4-slim AS runner
+FROM oven/bun:1.5.0-slim AS runner
 
 # libbluetooth3: runtime library ของ BlueZ สำหรับ native module
 RUN apt-get update \

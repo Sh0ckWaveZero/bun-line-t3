@@ -31,7 +31,7 @@ Compose ยังต้องหยุด container เดิมระหว่�
 - Rollback คืนเฉพาะ image ใช้ configuration และ secrets ของรอบปัจจุบัน และไม่ย้อน schema หรือข้อมูลใน PostgreSQL ต้องเขียน migration ให้รองรับแอปรุ่นเดิมและสำรองฐานข้อมูลก่อน migration ที่เปลี่ยนหรือลบข้อมูล
 - การ deploy ครั้งแรกไม่มี image เดิมให้กู้คืน หากผิดพลาดให้ตรวจสถานะด้วย `docker compose ps` บน runner และแก้สาเหตุก่อนรันใหม่
 - หาก migration ล้มเหลว ให้ตรวจสถานะ migration และทำตามขั้นตอนแก้ไขของ Prisma ก่อน retry ห้ามเปลี่ยนเป็น `db push`
-- ไม่มีการ prune volume หรือ image อัตโนมัติ เพื่อเก็บข้อมูลและ image สำหรับกู้คืน จัดการพื้นที่บน runner แยกต่างหาก
+- หลัง deploy สำเร็จ สคริปต์ลบเฉพาะ tag release เก่าของ `bun-line-t3-*` ด้วย `docker image rm` เก็บ `KEEP_RELEASES` release ล่าสุดต่อ service (ค่าเริ่มต้น 3) และ rollback tag ของรอบนั้น ไม่มีการ prune volume, image, build cache หรือ system
 - ตัวเลือก staging เดิมถูกนำออก เพราะ Compose ใช้ชื่อ container, port และ network ของ production ชุดเดียว หากต้องการ staging ต้องแยก configuration และ runner ให้ชัดเจนก่อน
 - เมื่อรัน Compose โดยตรง ต้องรัน migration image ก่อนและกำหนด `RUN_MIGRATIONS=false` ให้ app; runtime image ไม่มี Prisma CLI และจะหยุดหากขอให้รัน migration ตอนเปิดแอป
 
@@ -51,4 +51,4 @@ Compose ยังต้องหยุด container เดิมระหว่�
 
 Preflight แสดง RAM เมื่อมีคำสั่ง `free` และพื้นที่ filesystem ของ checkout ด้วย `df` ให้ตรวจบน runner ก่อน build; ยังไม่ได้ตั้งเกณฑ์หยุดอัตโนมัติเพราะต้องวัด workload จริง BuildKit อาจทำงานหลาย stage ภายใน service เดียว และ `build.shm_size` กำหนดเฉพาะขนาด `/dev/shm` ไม่ใช่ RAM รวมของ build
 
-เพื่อจัดการพื้นที่ ให้เก็บอย่างน้อย image ที่บริการใช้อยู่และคู่ image สำหรับ rollback ล่าสุด ตรวจพื้นที่ด้วย `docker system df` แล้วลบเฉพาะ tag ของ release เก่าที่ไม่ต้องใช้งานผ่าน `docker image rm <repository:tag>` สคริปต์ไม่ลบ image, build cache หรือ volume อัตโนมัติ และไม่ใช้ `prune` ครอบคลุมบริการอื่นบน Pi
+เพื่อจัดการพื้นที่ ให้เก็บอย่างน้อย image ที่บริการใช้อยู่และคู่ image สำหรับ rollback ล่าสุด ตรวจพื้นที่ด้วย `docker system df` แล้วลบเฉพาะ tag ของ release เก่าที่ไม่ต้องใช้งานผ่าน `docker image rm <repository:tag>` ขั้น `prune` ของสคริปต์ (`bash scripts/devops/deploy.sh prune`) ทำแบบเดียวกันให้อัตโนมัติ เฉพาะ tag ของ repo นี้ และไม่ใช้ `docker * prune` ที่กระทบบริการอื่นบน Pi build cache และ volume ยังต้องจัดการเอง

@@ -18,6 +18,8 @@ function deploy(
 printf '%s\n' "$*" >> "$CALLS"
 case "$*" in
   *"up --help") echo --wait-timeout ;;
+  "image ls "*)
+    printf '%s\n' test-release rollback-test-release old-3 rollback-old-3 old-2 old-1 latest ;;
   "inspect "*)
     [[ "$HAS_PREVIOUS" == true ]] || exit 1
     echo sha256:previous ;;
@@ -153,6 +155,24 @@ describe("ขั้นตอน deploy", () => {
     expect(result.commands).toContain("127.0.0.1:14567");
     expect(result.commands).not.toContain("down");
     expect(result.commands).not.toContain("prune");
+  });
+  test("ลบเฉพาะ tag release เก่าของ repo นี้ เก็บ 3 release ล่าสุดและ rollback tag รอบนี้", () => {
+    const result = deploy("success");
+    expect(result.exitCode).toBe(0);
+    const removed = result.commands
+      .split("\n")
+      .filter((line) => line.startsWith("image rm "));
+    expect(removed).toContain("image rm bun-line-t3-app:old-1");
+    expect(removed).toContain("image rm bun-line-t3-app:rollback-old-3");
+    expect(removed).toHaveLength(8);
+    for (const line of removed) {
+      expect(line).toMatch(
+        /^image rm bun-line-t3-(app|cron|migrate|scale-listener):(old-1|rollback-old-3)$/,
+      );
+    }
+    expect(result.commands.indexOf("image rm")).toBeGreaterThan(
+      result.commands.indexOf("/api/health"),
+    );
   });
   for (const scenario of ["health-failure", "http-failure"]) {
     test(`${scenario} กู้ image เดิมและยังคืน failure`, () => {

@@ -1,0 +1,102 @@
+name: ✅ CI
+
+on:
+  pull_request:
+    branches: [main, production]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Type check และ tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.5.0
+      - name: ติดตั้ง dependencies
+        # postinstall รัน prisma generate ให้ type ของ Prisma Client พร้อมก่อน bun check
+        run: bun install --frozen-lockfile
+      - name: ตรวจ TypeScript
+        run: bun check
+      - name: รัน tests
+        env:
+          # tests/src/app/api/cron/check-in-reminder.test.ts ต้องมี CRON_SECRET (ค่าจำลอง ไม่ใช่ secret จริง)
+          CRON_SECRET: ci-only-placeholder
+        run: bun test
+
+  image:
+    name: Build และ smoke test runtime image (linux/arm64)
+    # Production รันบน Raspberry Pi (arm64) และ bun compile (AOT) cross-compile ไม่ได้
+    # จึง build บน arm64 runner ให้ binary ตรงกับที่ deploy จริง
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build runner image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          platforms: linux/arm64
+          load: true
+          tags: bun-line-t3-app:ci
+          cache-from: type=gha,scope=runner-arm64
+          cache-to: type=gha,mode=max,scope=runner-arm64
+      - name: ขนาด image
+        run: docker image ls bun-line-t3-app:ci --format '{{.Repository}}:{{.Tag}} {{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Smoke test compiled server
+        # ไม่มีฐานข้อมูลใน CI: ตรวจว่า binary start ได้และเสิร์ฟ static file ได้
+        run: |
+          docker run -d --name app-ci -p 12914:12914 \
+            -e SKIP_ENV_VALIDATION=true \
+            -e RUN_MIGRATIONS=false \
+            -e DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/ci \
+            -e AUTH_SECRET=ci-only-placeholder-not-a-real-secret-0123456789 \
+            -e APP_URL=http://127.0.0.1:12914 \
+            bun-line-t3-app:ci
+          for _ in $(seq 1 30); do
+            if docker logs app-ci 2>&1 | grep -q "TanStack Start server listening"; then
+              break
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' app-ci)" != "true" ]; then
+              break
+            fi
+            sleep 1
+          done
+          docker logs app-ci
+          docker logs app-ci 2>&1 | grep -q "TanStack Start server listening"
+          curl --fail --silent --show-error --max-time 10 -o /dev/null http://127.0.0.1:12914/favicon.ico
+      - name: เก็บ log เมื่อพัง
+        if: failure()
+        run: docker logs app-ci 2>&1 || true
+
+  scale-listener:
+    name: Build scale-listener image (linux/arm64)
+    # builder stage compile native module ของ noble และตรวจว่า require ได้
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build scale-listener image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.scale-listener
+          platforms: linux/arm64
+          load: true
+          tags: bun-line-t3-scale-listener:ci
+          cache-from: type=gha,scope=scale-listener-arm64
+          cache-to: type=gha,mode=max,scope=scale-listener-arm64
+      - name: ตรวจ noble ใน runtime image
+        run: docker run --rm --entrypoint bun bun-line-t3-scale-listener:ci -e "require('@stoprocent/noble'); console.log('✅ noble loads in runtime image')"
