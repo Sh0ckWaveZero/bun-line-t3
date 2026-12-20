@@ -2,6 +2,9 @@ import { describe, expect, test, beforeAll, afterAll } from "bun:test";
 
 // Simple mock test without Next.js dependencies
 describe("Enhanced Checkout Reminder Logic Tests", () => {
+  const originalCronSecret = process.env.CRON_SECRET;
+  const originalLineChannelAccess = process.env.LINE_CHANNEL_ACCESS;
+
   beforeAll(() => {
     // Mock environment variables
     process.env.CRON_SECRET = "test-secret";
@@ -9,8 +12,9 @@ describe("Enhanced Checkout Reminder Logic Tests", () => {
   });
 
   afterAll(() => {
-    delete process.env.CRON_SECRET;
-    delete process.env.LINE_CHANNEL_ACCESS;
+    // Restore instead of delete: other test files read these after this one.
+    restoreEnv("CRON_SECRET", originalCronSecret);
+    restoreEnv("LINE_CHANNEL_ACCESS", originalLineChannelAccess);
   });
 
   describe("Authorization Logic", () => {
@@ -218,3 +222,11 @@ describe("Enhanced Checkout Reminder Logic Tests", () => {
     });
   });
 });
+
+function restoreEnv(name: string, value: string | undefined) {
+  if (value === undefined) {
+    delete process.env[name];
+  } else {
+    process.env[name] = value;
+  }
+}
