@@ -28,6 +28,9 @@ jobs:
       - name: ตรวจ TypeScript
         run: bun check
       - name: รัน tests
+        env:
+          # tests/src/app/api/cron/check-in-reminder.test.ts ต้องมี CRON_SECRET (ค่าจำลอง ไม่ใช่ secret จริง)
+          CRON_SECRET: ci-only-placeholder
         run: bun test
 
   image:
