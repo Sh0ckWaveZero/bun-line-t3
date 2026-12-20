@@ -88,28 +88,44 @@ FROM build AS migrate
 CMD ["bun", "node_modules/prisma/build/index.js", "migrate", "deploy"]
 
 ###################
+# 🔤 CHART FONTS STAGE
+###################
+# Chart PNGs are rendered by sharp from SVG with font-family
+# "Noto Sans Thai", "Noto Sans" (src/lib/utils/chart-generator-tanstack.ts).
+# Copy only those TTFs instead of installing all of fonts-noto-core.
+FROM debian:trixie-slim AS chart-fonts
+
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-noto-core \
+    && mkdir /chart-fonts \
+    && cp /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf \
+        /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf \
+        /usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf \
+        /usr/share/fonts/truetype/noto/NotoSansThai-Bold.ttf \
+        /chart-fonts/ \
+    && rm -rf /var/lib/apt/lists/*
+
+###################
 # 🚀 RUNTIME STAGE
 ###################
-# The compiled server embeds the Bun runtime. Keep the bun base image anyway so
-# the runtime glibc matches the build stage that produced the AOT binary.
+# The compiled server embeds the Bun runtime, so the image needs no bun.
+# debian:trixie-slim is the base of oven/bun:1.5.0-slim, so glibc matches the
+# build stage that produced the AOT binary. Bump both together.
+# sharp ships its own libvips in @img; no cairo/pango/jpeg/gif libs needed.
 # Migrations run in the `migrate` target (RUN_MIGRATIONS=false here).
-FROM oven/bun:1.5.0-slim AS runner
+FROM debian:trixie-slim AS runner
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libcairo2 \
-    libgif7 \
-    libjpeg62-turbo \
-    libpango-1.0-0 \
-    libpangocairo-1.0-0 \
     ca-certificates \
     curl \
     dumb-init \
     fontconfig \
-    fonts-noto-core \
-    openssl \
     tzdata \
     && rm -rf /var/lib/apt/lists/*
+
+COPY --from=chart-fonts /chart-fonts /usr/share/fonts/truetype/noto
+RUN fc-cache -f && fc-list | grep -q "Noto Sans Thai" \
+    || (echo "❌ Noto Sans Thai font missing" && exit 1)
 
 ENV NODE_ENV=production \
     BUN_ENV=production \
@@ -121,7 +137,10 @@ RUN groupadd --system --gid 1001 appgroup && \
 
 COPY --from=build --chown=appuser:appgroup /app/dist/bun-line-t3-server ./bun-line-t3-server
 COPY --from=build --chown=appuser:appgroup /app/dist/client ./dist/client
-COPY --from=build --chown=appuser:appgroup /app/public ./public
+# Vite already copies public/ into dist/client. At runtime public/ is only read
+# for PDF fonts and written for generated chart images.
+COPY --from=build --chown=appuser:appgroup /app/public/fonts ./public/fonts
+RUN mkdir -p ./public/temp-charts && chown appuser:appgroup ./public ./public/temp-charts
 # sharp loads its native addon (@img/sharp-<platform>) with a computed require,
 # so `bun compile` cannot embed it. The compiled server loads sharp from disk
 # (src/lib/utils/load-sharp.server.ts): ship sharp and its runtime dependencies.
