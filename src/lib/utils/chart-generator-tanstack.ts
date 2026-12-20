@@ -9,7 +9,7 @@ import {
   text,
 } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
-import sharp from "sharp";
+import { loadSharp } from "@/lib/utils/load-sharp.server";
 import {
   CHART_PERIODS,
   type ChartPeriod,
@@ -129,6 +129,7 @@ const renderPng = async (
     `<svg class="ts-chart" font-family='${CHART_FONT_FAMILY}'`,
   );
 
+  const sharp = loadSharp();
   return sharp(Buffer.from(svgWithFont))
     .flatten({ background: CHART_COLORS.BACKGROUND_PRIMARY })
     .png()

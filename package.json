@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build && bun scripts/build/compress-assets.ts",
+    "build:server": "bun compile server.compile.ts --aot-allow-code-from-disk --outfile dist/bun-line-t3-server",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy && prisma generate",
@@ -17,6 +18,7 @@
     "format:check": "prettier --check .",
     "start": "vite preview --port 4325 --host localhost",
     "start:prod": "bun server.ts",
+    "start:compiled": "./dist/bun-line-t3-server",
     "tailwind:build": "bunx @tailwindcss/cli -i ./src/input.css -o ./src/output.css",
     "tailwind:watch": "bunx @tailwindcss/cli -i ./src/input.css -o ./src/output.css --watch",
     "test": "bun test",

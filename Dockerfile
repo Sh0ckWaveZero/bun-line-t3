@@ -4,7 +4,7 @@
 ###################
 # 🏗️ BASE BUILD STAGE
 ###################
-FROM oven/bun:1.4.4-slim AS build-base
+FROM oven/bun:1.5.0-slim AS build-base
 
 LABEL maintainer="security@company.com" \
     version="1.0" \
@@ -35,12 +35,15 @@ FROM build-base AS build
 
 COPY package.json bun.lock ./
 COPY patches ./patches
-COPY prisma ./prisma
-COPY prisma.config.ts ./prisma.config.ts
 
 RUN --mount=type=cache,target=/root/.bun/install/cache \
     NODE_OPTIONS="--max_old_space_size=1536" \
     bun install --frozen-lockfile --ignore-scripts
+
+# Prisma generation only needs the schema and config. Keep these out of the
+# dependency-install layer so schema or migration changes don't reinstall packages.
+COPY prisma/schema.prisma ./prisma/schema.prisma
+COPY prisma.config.ts ./prisma.config.ts
 
 RUN --mount=type=cache,target=/root/.cache/prisma \
     NODE_OPTIONS="--max_old_space_size=1024" \
@@ -76,54 +79,53 @@ RUN --mount=type=secret,id=database_url \
         ADMIN_LINE_USER_IDS="$(cat /run/secrets/admin_line_user_ids 2>/dev/null || true)" \
     && echo "🚀 Building TanStack Start..." \
     && bun run build \
+    && echo "⚙️ Compiling server (bun compile, AOT)..." \
+    && bun run build:server \
     && echo "✅ Build completed"
-
-###################
-# 📦 PRODUCTION DEPENDENCIES STAGE
-###################
-FROM oven/bun:1.4.4-slim AS prod-deps
-
-WORKDIR /app
-
-ENV SKIP_PRISMA_GENERATE=1 \
-    NODE_ENV=production
-
-COPY package.json bun.lock ./
-COPY patches ./patches
-
-# Install production dependencies
-RUN --mount=type=cache,target=/root/.bun/install/cache \
-    bun install --production --frozen-lockfile
-
-# Copy Prisma dependencies (already generated in node_modules)
-COPY --from=build /app/node_modules/@prisma ./node_modules/@prisma
-COPY --from=build /app/node_modules/pg ./node_modules/pg
-COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
 
 # Prisma CLI ใช้ dependency จาก build stage โดยไม่ดาวน์โหลดขณะ deploy
 FROM build AS migrate
 CMD ["bun", "node_modules/prisma/build/index.js", "migrate", "deploy"]
 
 ###################
+# 🔤 CHART FONTS STAGE
+###################
+# Chart PNGs are rendered by sharp from SVG with font-family
+# "Noto Sans Thai", "Noto Sans" (src/lib/utils/chart-generator-tanstack.ts).
+# Copy only those TTFs instead of installing all of fonts-noto-core.
+FROM debian:trixie-slim AS chart-fonts
+
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-noto-core \
+    && mkdir /chart-fonts \
+    && cp /usr/share/fonts/truetype/noto/NotoSans-Regular.ttf \
+        /usr/share/fonts/truetype/noto/NotoSans-Bold.ttf \
+        /usr/share/fonts/truetype/noto/NotoSansThai-Regular.ttf \
+        /usr/share/fonts/truetype/noto/NotoSansThai-Bold.ttf \
+        /chart-fonts/ \
+    && rm -rf /var/lib/apt/lists/*
+
+###################
 # 🚀 RUNTIME STAGE
 ###################
-FROM oven/bun:1.4.4-slim AS runner
+# The compiled server embeds the Bun runtime, so the image needs no bun.
+# debian:trixie-slim is the base of oven/bun:1.5.0-slim, so glibc matches the
+# build stage that produced the AOT binary. Bump both together.
+# sharp ships its own libvips in @img; no cairo/pango/jpeg/gif libs needed.
+# Migrations run in the `migrate` target (RUN_MIGRATIONS=false here).
+FROM debian:trixie-slim AS runner
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libcairo2 \
-    libgif7 \
-    libjpeg62-turbo \
-    libpango-1.0-0 \
-    libpangocairo-1.0-0 \
     ca-certificates \
     curl \
     dumb-init \
     fontconfig \
-    fonts-noto-core \
-    openssl \
     tzdata \
     && rm -rf /var/lib/apt/lists/*
+
+COPY --from=chart-fonts /chart-fonts /usr/share/fonts/truetype/noto
+RUN fc-cache -f && fc-list | grep -q "Noto Sans Thai" \
+    || (echo "❌ Noto Sans Thai font missing" && exit 1)
 
 ENV NODE_ENV=production \
     BUN_ENV=production \
@@ -133,25 +135,27 @@ ENV NODE_ENV=production \
 RUN groupadd --system --gid 1001 appgroup && \
     useradd --system --uid 1001 --gid appgroup --no-create-home appuser
 
-COPY --from=build --chown=appuser:appgroup /app/dist ./dist
-COPY --from=build --chown=appuser:appgroup /app/public ./public
+COPY --from=build --chown=appuser:appgroup /app/dist/bun-line-t3-server ./bun-line-t3-server
+COPY --from=build --chown=appuser:appgroup /app/dist/client ./dist/client
+# Vite already copies public/ into dist/client. At runtime public/ is only read
+# for PDF fonts and written for generated chart images.
+COPY --from=build --chown=appuser:appgroup /app/public/fonts ./public/fonts
+RUN mkdir -p ./public/temp-charts && chown appuser:appgroup ./public ./public/temp-charts
+# sharp loads its native addon (@img/sharp-<platform>) with a computed require,
+# so `bun compile` cannot embed it. The compiled server loads sharp from disk
+# (src/lib/utils/load-sharp.server.ts): ship sharp and its runtime dependencies.
+COPY --from=build --chown=appuser:appgroup /app/node_modules/sharp ./node_modules/sharp
+COPY --from=build --chown=appuser:appgroup /app/node_modules/@img ./node_modules/@img
+COPY --from=build --chown=appuser:appgroup /app/node_modules/detect-libc ./node_modules/detect-libc
+COPY --from=build --chown=appuser:appgroup /app/node_modules/semver ./node_modules/semver
+COPY --from=build --chown=appuser:appgroup /app/scripts/devops/docker-entrypoint.sh ./scripts/devops/docker-entrypoint.sh
+COPY --from=build --chown=appuser:appgroup /app/scripts/monitoring/health-check.sh ./scripts/monitoring/health-check.sh
 
-# Remove source maps from dist to reduce size
-RUN find ./dist -name "*.map" -delete 2>/dev/null || true
-COPY --from=prod-deps --chown=appuser:appgroup /app/node_modules ./node_modules
-
-COPY --from=build --chown=appuser:appgroup /app/prisma ./prisma
-COPY --from=build --chown=appuser:appgroup /app/prisma.config.ts ./prisma.config.ts
-
-COPY --from=build --chown=appuser:appgroup /app/package.json ./package.json
-COPY --from=build --chown=appuser:appgroup /app/server.ts ./server.ts
-COPY --from=build --chown=appuser:appgroup /app/scripts ./scripts
-
-RUN chmod +x ./scripts/devops/docker-entrypoint.sh ./scripts/monitoring/health-check.sh && \
-    test -f dist/server/server.js || (echo "❌ TanStack Start server bundle missing" && exit 1) && \
+RUN find ./dist -name "*.map" -delete 2>/dev/null || true && \
+    chmod +x ./bun-line-t3-server ./scripts/devops/docker-entrypoint.sh ./scripts/monitoring/health-check.sh && \
     test -d dist/client || (echo "❌ TanStack Start client bundle missing" && exit 1) && \
-    test -f node_modules/.prisma/client/default.js || (echo "❌ Prisma Client missing" && exit 1) && \
-    echo "✅ Runtime dependencies verified"
+    test -f node_modules/sharp/package.json || (echo "❌ sharp runtime missing" && exit 1) && \
+    echo "✅ Runtime files verified"
 
 USER appuser
 

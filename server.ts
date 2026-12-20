@@ -453,11 +453,14 @@ async function serveStaticFile(request: Request) {
   return new Response(Bun.file(staticFile.filePath), { headers });
 }
 
-export async function startServer() {
-  const serverEntryModule = (await import(
-    pathToFileURL(path.join(rootDir, "dist", "server", "server.js")).href
-  )) as { default: ServerEntry };
-  const serverEntry = serverEntryModule.default;
+export async function startServer(entry?: ServerEntry) {
+  const serverEntry =
+    entry ??
+    (
+      (await import(
+        pathToFileURL(path.join(rootDir, "dist", "server", "server.js")).href
+      )) as { default: ServerEntry }
+    ).default;
   await initializeDcaServerBridge(serverEntry);
 
   const server = Bun.serve({

@@ -55,6 +55,8 @@ bun run dev
 | Build | `bun run build` |
 | Preview build | `bun run start` |
 | เริ่ม server bundle | `bun run start:prod` |
+| Compile server เป็น binary (`bun compile`, หลัง `bun run build`) | `bun run build:server` |
+| รัน server binary | `bun run start:compiled` |
 | ตรวจ TypeScript | `bun check` |
 | Tests | `bun test` |
 | Format | `bun run format` |
