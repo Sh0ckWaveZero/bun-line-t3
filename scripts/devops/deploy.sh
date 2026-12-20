@@ -5,8 +5,8 @@ cd "$(dirname "$0")/../.."
 
 command="${1:-all}"
 case "$command" in
-  all|preflight|backup|build|migrate|release) ;;
-  *) echo "❌ ขั้นตอนที่รองรับ: all, preflight, backup, build, migrate, release" >&2; exit 1 ;;
+  all|preflight|backup|build|migrate|release|prune) ;;
+  *) echo "❌ ขั้นตอนที่รองรับ: all, preflight, backup, build, migrate, release, prune" >&2; exit 1 ;;
 esac
 
 validate_environment() {
@@ -104,6 +104,38 @@ release() {
   trap - EXIT
   echo "✅ Deploy และ health check ผ่าน"
   start_scale_listener
+  prune
+}
+
+# ลบ image release เก่า กัน disk ของ Pi เต็ม (ทุก deploy สร้าง tag ใหม่)
+# เก็บ KEEP_RELEASES release ล่าสุดต่อ service ไว้ rollback มือ และ rollback tag ของรอบนี้
+# image ที่ container ใช้อยู่ docker rmi จะปฏิเสธเอง; prune พังไม่ทำให้ deploy ล้มเหลว
+prune() {
+  local keep="${KEEP_RELEASES:-3}"
+  local repo tag kept
+  [[ "$keep" =~ ^[1-9][0-9]*$ ]] || { echo "⚠️ KEEP_RELEASES ต้องเป็นจำนวนเต็มบวก ข้าม prune"; return 0; }
+  for repo in bun-line-t3-app bun-line-t3-cron bun-line-t3-migrate bun-line-t3-scale-listener; do
+    kept=0
+    # docker image ls เรียงจากใหม่ไปเก่า
+    while IFS= read -r tag; do
+      case "$tag" in
+        "<none>" | latest | "$rollback_tag") continue ;;
+        rollback-*) ;;
+        *)
+          if (( kept < keep )); then
+            kept=$((kept + 1))
+            continue
+          fi
+          ;;
+      esac
+      docker image rm "$repo:$tag" >/dev/null 2>&1 || true
+    done < <(docker image ls "$repo" --format '{{.Tag}}' 2>/dev/null || true)
+  done
+  docker image prune -f >/dev/null 2>&1 || true
+  # build cache เก่ากว่า 7 วัน; cache ล่าสุดยังอยู่ให้ build รอบถัดไปเร็ว
+  docker builder prune -f --filter until=168h >/dev/null 2>&1 || true
+  echo "🧹 ลบ image release เก่าแล้ว (เก็บ $keep release ล่าสุดต่อ service)"
+  df -h . || true
 }
 
 # ตาชั่งเป็นฟีเจอร์เสริม: แยกจาก release/rollback ของแอป พังก็ไม่ทำให้ deploy ล้มเหลว

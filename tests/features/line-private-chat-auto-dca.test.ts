@@ -17,14 +17,16 @@ const receiptFind = mock(
   async ({ where }: any) =>
     receipts.find((r) => r.webhookEventId === where.webhookEventId) ?? null,
 );
+const legacyDeduplicationKey = (order: any) =>
+  `legacy:${order.coin.toUpperCase()}:${order.executedAt.toISOString()}`;
 const findOrder = mock(async ({ where }: any) => {
-  const key = where.lineUserId_coin_executedAt;
+  const key = where.lineUserId_deduplicationKey;
   return (
     orders.find(
       (o) =>
         o.lineUserId === key.lineUserId &&
-        o.coin === key.coin &&
-        +o.executedAt === +key.executedAt,
+        (o.deduplicationKey ?? legacyDeduplicationKey(o)) ===
+          key.deduplicationKey,
     ) ?? null
   );
 });
@@ -46,6 +48,8 @@ const receiptCreate = mock(async ({ data }: any) => {
   return data;
 });
 const tx = {
+  // lockDcaOwner takes a pg advisory lock inside the transaction.
+  $executeRaw: mock(async () => 0),
   dcaWebhookReceipt: { findUnique: receiptFind, create: receiptCreate },
   dcaOrder: {
     findUnique: findOrder,
