@@ -155,10 +155,7 @@ export const DcaImportModal = ({ onClose, onSuccess }: DcaImportModalProps) => {
           id="dca-import-modal-header"
           className="border-border flex items-center justify-between border-b px-5 py-4"
         >
-          <div className="flex items-center gap-2">
-            <Upload className="h-5 w-5 text-yellow-400" />
-            <h2 className="text-base font-semibold">นำเข้าประวัติ Auto DCA</h2>
-          </div>
+          <h2 className="text-base font-semibold">นำเข้าประวัติ Auto DCA</h2>
           <Button
             id="dca-import-modal-close"
             variant="ghost"
@@ -245,12 +242,12 @@ function DcaImportSelectStep({
         onDragLeave={onDragLeave}
         className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-10 transition-colors ${
           dragOver
-            ? "border-yellow-400 bg-yellow-400/10"
-            : "border-border hover:bg-muted/30 hover:border-yellow-400/50"
+            ? "border-primary bg-primary/10"
+            : "border-border hover:bg-muted/30 hover:border-primary/50"
         }`}
       >
         <Upload
-          className={`mb-3 h-8 w-8 ${dragOver ? "text-yellow-400" : "text-muted-foreground"}`}
+          className={`mb-3 h-8 w-8 ${dragOver ? "text-primary" : "text-muted-foreground"}`}
         />
         <p className="text-sm font-medium">วาง หรือคลิกเพื่อเลือกไฟล์</p>
         <p className="text-muted-foreground mt-1 text-xs">
@@ -307,11 +304,11 @@ function DcaImportSelectStep({
       >
         <p className="text-foreground font-medium">คอลัมน์ที่จำเป็น:</p>
         <p>
-          <span className="font-mono text-yellow-400">executedAt</span>,{" "}
-          <span className="font-mono text-yellow-400">coin</span>,{" "}
-          <span className="font-mono text-yellow-400">amountTHB</span>,{" "}
-          <span className="font-mono text-yellow-400">coinReceived</span>,{" "}
-          <span className="font-mono text-yellow-400">pricePerCoin</span>
+          <span className="font-mono">executedAt</span>,{" "}
+          <span className="font-mono">coin</span>,{" "}
+          <span className="font-mono">amountTHB</span>,{" "}
+          <span className="font-mono">coinReceived</span>,{" "}
+          <span className="font-mono">pricePerCoin</span>
         </p>
         <p>
           คอลัมน์เสริม: <span className="font-mono">status</span>,{" "}
@@ -328,7 +325,7 @@ function DcaImportSelectStep({
           size="sm"
           disabled={!file}
           onClick={onUpload}
-          className="gap-2 bg-yellow-500 text-black hover:bg-yellow-400 disabled:opacity-50"
+          className="gap-2"
         >
           <Upload className="h-4 w-4" />
           นำเข้า
@@ -344,7 +341,7 @@ function DcaImportUploadingStep() {
       id="dca-import-step-uploading"
       className="flex flex-col items-center justify-center gap-4 py-12"
     >
-      <span className="h-10 w-10 animate-spin rounded-full border-4 border-yellow-400 border-t-transparent" />
+      <span className="border-primary h-10 w-10 animate-spin rounded-full border-4 border-t-transparent" />
       <p className="text-muted-foreground text-sm">กำลังนำเข้าข้อมูล…</p>
     </div>
   );
@@ -376,9 +373,7 @@ function DcaImportResultStep({ result, onClose }: DcaImportResultStepProps) {
             {result.skipped > 0 && (
               <>
                 {" "}
-                · ข้าม <span className="text-red-400">
-                  {result.skipped}
-                </span>{" "}
+                ข้าม <span className="text-red-400">{result.skipped}</span>{" "}
                 รายการ
               </>
             )}
@@ -394,7 +389,7 @@ function DcaImportResultStep({ result, onClose }: DcaImportResultStepProps) {
           <ul className="max-h-40 space-y-1 overflow-y-auto rounded-lg bg-red-500/10 px-4 py-3">
             {result.errors.map((error) => (
               <li key={error} className="text-xs text-red-300">
-                • {error}
+                {error}
               </li>
             ))}
           </ul>
@@ -402,12 +397,7 @@ function DcaImportResultStep({ result, onClose }: DcaImportResultStepProps) {
       )}
 
       <div className="flex justify-end pt-1">
-        <Button
-          id="dca-import-done-button"
-          size="sm"
-          onClick={onClose}
-          className="bg-yellow-500 text-black hover:bg-yellow-400"
-        >
+        <Button id="dca-import-done-button" size="sm" onClick={onClose}>
           เสร็จสิ้น
         </Button>
       </div>

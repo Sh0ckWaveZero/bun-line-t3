@@ -132,7 +132,7 @@ export const AddMemberModal = ({
     <dialog
       ref={dialogRef}
       aria-labelledby="add-member-title"
-      className="flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center"
+      className="flex items-end justify-center bg-black/50 sm:items-center"
       style={{
         /* ✅ UA ของ <dialog> บังคับ width/height: fit-content — ต้องบังคับเต็มจอ
            (โครงเดียวกับ CenteredModal) — showModal ดัน element เข้า top layer
@@ -168,18 +168,6 @@ export const AddMemberModal = ({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 p-6">
-          {/* suggested share hint */}
-          {totalPrice > 0 && (
-            <div className="rounded-xl bg-indigo-50 px-4 py-3 text-sm dark:bg-indigo-900/20">
-              <p className="text-indigo-700 dark:text-indigo-300">
-                💡 ราคาแบ่งเท่ากัน ({currentMemberCount + 1} คน):{" "}
-                <span className="font-bold">
-                  {suggestedShare.toLocaleString("th-TH")} ฿
-                </span>
-              </p>
-            </div>
-          )}
-
           {/* name */}
           <div>
             <label
@@ -252,7 +240,7 @@ export const AddMemberModal = ({
                   }
                   className="shrink-0 cursor-pointer rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2.5 text-xs font-medium text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300"
                 >
-                  แบ่งเท่ากัน
+                  แบ่งเท่ากัน {suggestedShare.toLocaleString("th-TH")} ฿
                 </button>
               )}
             </div>
@@ -282,7 +270,7 @@ export const AddMemberModal = ({
               htmlFor="subscription-member-tags"
               className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
             >
-              Tags (ไม่บังคับ)
+              แท็ก คั่นด้วย comma (ไม่บังคับ)
             </label>
             <input
               id="subscription-member-tags"
@@ -292,9 +280,6 @@ export const AddMemberModal = ({
               placeholder="เช่น ครอบครัว,เพื่อน,ทำงาน"
               className="w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
             />
-            <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">
-              คั่นด้วย comma เพื่อใส่หลาย tag
-            </p>
           </div>
 
           {/* actions */}

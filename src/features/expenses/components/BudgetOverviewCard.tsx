@@ -7,13 +7,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Wallet,
-  AlertTriangle,
-  CheckCircle2,
-  Settings,
-  TrendingUp,
-} from "lucide-react";
+import { Settings } from "lucide-react";
 import type { BudgetUsage } from "@/features/expenses/services/budget.server";
 import { formatAmount } from "@/features/expenses/helpers";
 
@@ -28,9 +22,6 @@ export function BudgetOverviewCard({
   hideAmounts = false,
   onManageBudgets,
 }: BudgetOverviewCardProps) {
-  const safeBudgets = budgets.filter(
-    (b) => !b.isOverBudget && !b.isNearLimit,
-  ).length;
   const nearLimitBudgets = budgets.filter(
     (b) => b.isNearLimit && !b.isOverBudget,
   ).length;
@@ -47,11 +38,7 @@ export function BudgetOverviewCard({
             id="budget-header-inner"
             className="flex items-center justify-between"
           >
-            <CardTitle
-              id="budget-title"
-              className="flex items-center gap-2 text-lg font-semibold"
-            >
-              <Wallet className="text-primary h-5 w-5" />
+            <CardTitle id="budget-title" className="text-lg font-semibold">
               งบประมาณ
             </CardTitle>
             {onManageBudgets && (
@@ -76,35 +63,23 @@ export function BudgetOverviewCard({
           </div>
         </CardHeader>
         <CardContent id="budget-content" className="space-y-3">
-          <div
-            id="budget-status-grid"
-            className="grid grid-cols-3 gap-2 text-sm"
-          >
+          {(overBudgets > 0 || nearLimitBudgets > 0) && (
             <div
-              id="budget-status-safe"
-              className="flex items-center gap-1.5 rounded-md bg-green-500/10 px-2 py-1 text-green-600 dark:text-green-400"
+              id="budget-status"
+              className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium"
             >
-              <CheckCircle2 className="h-4 w-4" />
-              <span className="font-medium">{safeBudgets}</span>
-              <span className="text-muted-foreground">ปลอดภัย</span>
+              {overBudgets > 0 && (
+                <span className="text-red-600 dark:text-red-400">
+                  เกินงบ {overBudgets} หมวด
+                </span>
+              )}
+              {nearLimitBudgets > 0 && (
+                <span className="text-yellow-700 dark:text-yellow-400">
+                  ใกล้เกินงบ {nearLimitBudgets} หมวด
+                </span>
+              )}
             </div>
-            <div
-              id="budget-status-near"
-              className="flex items-center gap-1.5 rounded-md bg-yellow-500/10 px-2 py-1 text-yellow-600 dark:text-yellow-400"
-            >
-              <AlertTriangle className="h-4 w-4" />
-              <span className="font-medium">{nearLimitBudgets}</span>
-              <span className="text-muted-foreground">ใกล้เกิน</span>
-            </div>
-            <div
-              id="budget-status-over"
-              className="flex items-center gap-1.5 rounded-md bg-red-500/10 px-2 py-1 text-red-600 dark:text-red-400"
-            >
-              <TrendingUp className="h-4 w-4" />
-              <span className="font-medium">{overBudgets}</span>
-              <span className="text-muted-foreground">เกินงบ</span>
-            </div>
-          </div>
+          )}
 
           {budgets.length === 0 ? (
             <div
@@ -173,10 +148,7 @@ function BudgetItem({ budgetUsage, hideAmounts }: BudgetItemProps) {
   const displayPercentage = Math.min(percentage, 100);
 
   return (
-    <div
-      id={`budget-item-${budget.id}`}
-      className="border-border/60 bg-background/50 space-y-1.5 rounded-lg border p-2.5"
-    >
+    <div id={`budget-item-${budget.id}`} className="space-y-1.5 py-1.5">
       <div
         id={`budget-item-header-${budget.id}`}
         className="flex items-center justify-between text-sm"

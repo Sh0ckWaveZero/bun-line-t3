@@ -103,7 +103,7 @@ export const OnsiteReportPreview = ({
   return (
     <aside
       aria-label="ตัวอย่างเอกสาร PDF"
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/[0.08] dark:bg-white/[0.03]"
+      className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.03]"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">

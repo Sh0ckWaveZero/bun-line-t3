@@ -9,12 +9,6 @@ import { PopoverDatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toTransDate } from "@/features/expenses/helpers";
-import {
-  shouldApplyCoPayment,
-  calculateCoPaymentSplit,
-  formatCoPaymentDetails,
-  parseTransactionSubsidy,
-} from "@/features/expenses/helpers/coPayment";
 import type {
   CreateTransactionInput,
   ExpenseCategory,
@@ -65,40 +59,12 @@ function getInitialFormState(
     };
   }
 
-  const isCoPayTx = shouldApplyCoPayment(
-    editData.type,
-    editData.note,
-    editData.tags?.split(","),
-  );
-  if (!isCoPayTx) {
-    return {
-      type: editData.type,
-      categoryId: editData.categoryId,
-      amount: formatAmount(editData.amount.toString()),
-      note: editData.note ?? "",
-      tags: editData.tags ?? "",
-      transDate: editData.transDate,
-    };
-  }
-
-  const subsidy = parseTransactionSubsidy(
-    editData.amount,
-    editData.note,
-    editData.tags,
-  );
-  const customNoteMatch = (editData.note ?? "").match(/ - (.+)$/);
-  const customTags = (editData.tags ?? "")
-    .split(",")
-    .map((tag) => tag.trim())
-    .filter((tag) => tag && tag !== "ไทยช่วยไทย" && tag !== "60-40")
-    .join(",");
-
   return {
     type: editData.type,
     categoryId: editData.categoryId,
-    amount: formatAmount((editData.amount + subsidy).toString()),
-    note: customNoteMatch?.[1] ?? "",
-    tags: customTags,
+    amount: formatAmount(editData.amount.toString()),
+    note: editData.note ?? "",
+    tags: editData.tags ?? "",
     transDate: editData.transDate,
   };
 }
@@ -150,14 +116,6 @@ function AddTransactionModalForm({
   const [transDate, setTransDate] = useState(initialFormState.transDate);
   const today = new Date();
 
-  const isCoPayTx =
-    !!editData &&
-    shouldApplyCoPayment(
-      editData.type,
-      editData.note,
-      editData.tags?.split(","),
-    );
-
   const filtered = categories.filter((c) => c.isActive);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -166,36 +124,14 @@ function AddTransactionModalForm({
     if (!categoryId || !amount || !transDate || isNaN(numeric) || numeric <= 0)
       return;
 
-    if (isCoPayTx) {
-      const split = calculateCoPaymentSplit(numeric);
-      const originalTags = tags
-        .split(",")
-        .map((t) => t.trim())
-        .filter((t) => t && t !== "ไทยช่วยไทย" && t !== "60-40");
-      const formatted = formatCoPaymentDetails(
-        numeric,
-        split.subsidyAmount,
-        note || undefined,
-        originalTags,
-      );
-      await onSave({
-        categoryId,
-        type,
-        amount: split.userAmount,
-        note: formatted.note,
-        tags: formatted.tags.join(","),
-        transDate,
-      });
-    } else {
-      await onSave({
-        categoryId,
-        type,
-        amount: numeric,
-        note: note || undefined,
-        tags: tags || undefined,
-        transDate,
-      });
-    }
+    await onSave({
+      categoryId,
+      type,
+      amount: numeric,
+      note: note || undefined,
+      tags: tags || undefined,
+      transDate,
+    });
   };
 
   return (
@@ -245,7 +181,6 @@ function AddTransactionModalForm({
               transDate={transDate}
               note={note}
               tags={tags}
-              isCoPayTx={isCoPayTx}
               today={today}
               onAddCategory={onAddCategory}
               onTypeChange={setType}
@@ -314,7 +249,6 @@ interface TransactionDetailsFieldsProps {
   transDate: string;
   note: string;
   tags: string;
-  isCoPayTx: boolean;
   today: Date;
   onAddCategory: () => void;
   onTypeChange: (type: TransactionType) => void;
@@ -333,7 +267,6 @@ function TransactionDetailsFields({
   transDate,
   note,
   tags,
-  isCoPayTx,
   today,
   onAddCategory,
   onTypeChange,
@@ -441,7 +374,7 @@ function TransactionDetailsFields({
           id="transaction-amount-label"
           className="text-foreground text-sm font-semibold"
         >
-          {isCoPayTx ? "ยอดเต็ม (ไทยช่วยไทย 60/40)" : "จำนวนเงิน"}
+          จำนวนเงิน
         </Label>
         <Input
           id="transaction-amount-input"
@@ -450,16 +383,9 @@ function TransactionDetailsFields({
           value={amount}
           onChange={(event) => onAmountChange(event.target.value)}
           required
-          placeholder={
-            isCoPayTx ? "ยอดรวมก่อนหักส่วนลด (บาท)" : "จำนวนเงิน (บาท)"
-          }
+          placeholder="จำนวนเงิน (บาท)"
           className="border-border bg-background placeholder:text-muted-foreground/60 focus-visible:ring-foreground/30 h-12 rounded-lg px-4 text-base font-medium"
         />
-        {isCoPayTx && (
-          <p className="text-muted-foreground text-xs">
-            ระบุยอดเต็ม — ระบบจะคำนวณส่วนลด 60% ให้อัตโนมัติ
-          </p>
-        )}
       </div>
 
       <PopoverDatePicker

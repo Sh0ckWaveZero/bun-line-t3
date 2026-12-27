@@ -11,8 +11,7 @@ import {
   PLAN_TYPE_LABELS,
   BILLING_CYCLE_LABELS,
 } from "@/features/subscriptions/constants";
-import { formatBillingMonthThai } from "@/features/subscriptions/helpers";
-import { Users, User, Calendar, Banknote, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 
 interface SubscriptionCardProps {
   subscription: SubscriptionWithMembers;
@@ -37,12 +36,8 @@ export const SubscriptionCard = ({
     members,
   } = subscription;
 
-  const currentMonth = formatBillingMonthThai(
-    `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`,
-  );
-
   return (
-    <div className="group relative w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
+    <div className="group relative w-full overflow-hidden rounded-2xl border border-gray-200 bg-white transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
       {/* edit button */}
       {onEdit && (
         <button
@@ -51,7 +46,7 @@ export const SubscriptionCard = ({
             e.stopPropagation();
             onEdit(id);
           }}
-          className="absolute top-3 right-3 z-10 rounded-full p-1.5 text-gray-400 opacity-0 transition-[opacity,color,background-color] group-hover:opacity-100 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+          className="absolute top-3 right-3 z-10 rounded-full p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200"
           aria-label="แก้ไข"
         >
           <Pencil className="h-3.5 w-3.5" />
@@ -71,26 +66,14 @@ export const SubscriptionCard = ({
             variant="badge"
             aria-label={SUBSCRIPTION_SERVICE_LABELS[service]}
           />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs text-gray-500 dark:text-gray-400">
-              {SUBSCRIPTION_SERVICE_LABELS[service]}
-            </p>
+          <div className={`min-w-0 flex-1 ${onEdit ? "pr-8" : ""}`}>
             <h3 className="truncate font-semibold text-gray-900 dark:text-white">
               {name}
             </h3>
+            <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+              {PLAN_TYPE_LABELS[planType]}
+            </p>
           </div>
-          {/* plan badge */}
-          <span
-            className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-              planType === "FAMILY"
-                ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300"
-                : "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-            }`}
-            aria-label={`ประเภท ${PLAN_TYPE_LABELS[planType]}`}
-            role="status"
-          >
-            {PLAN_TYPE_LABELS[planType]}
-          </span>
         </div>
 
         {/* stats */}
@@ -99,10 +82,7 @@ export const SubscriptionCard = ({
           aria-label="ข้อมูลสรุป"
         >
           <div className="flex flex-col gap-0.5">
-            <dt className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-              <Banknote className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="text-xs">ราคารวม</span>
-            </dt>
+            <dt className="text-xs text-gray-500 dark:text-gray-400">ราคารวม</dt>
             <dd
               className="text-sm font-bold text-gray-900 dark:text-white"
               id={`subscription-price-${id}`}
@@ -115,14 +95,7 @@ export const SubscriptionCard = ({
           </div>
 
           <div className="flex flex-col gap-0.5">
-            <dt className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-              {planType === "FAMILY" ? (
-                <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <User className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              <span className="text-xs">สมาชิก</span>
-            </dt>
+            <dt className="text-xs text-gray-500 dark:text-gray-400">สมาชิก</dt>
             <dd
               className="text-sm font-bold text-gray-900 dark:text-white"
               id={`subscription-members-${id}`}
@@ -132,10 +105,7 @@ export const SubscriptionCard = ({
           </div>
 
           <div className="flex flex-col gap-0.5">
-            <dt className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="text-xs">ตัดเงิน</span>
-            </dt>
+            <dt className="text-xs text-gray-500 dark:text-gray-400">ตัดเงิน</dt>
             <dd
               className="text-sm font-bold text-gray-900 dark:text-white"
               id={`subscription-billing-${id}`}
@@ -150,7 +120,7 @@ export const SubscriptionCard = ({
 
         {/* member avatars */}
         {members.length > 0 && (
-          <div className="mt-4 flex items-center justify-between">
+          <div className="mt-4">
             <ul
               className="flex -space-x-2 list-none"
               aria-label={`สมาชิก ${members.length} คน`}
@@ -158,7 +128,7 @@ export const SubscriptionCard = ({
               {members.slice(0, 5).map((m) => (
                 <li
                   key={m.id}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-linear-to-br from-indigo-400 to-purple-500 text-xs font-semibold text-white dark:border-gray-800"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-indigo-600 text-xs font-semibold text-white dark:border-gray-800"
                   title={m.name}
                   aria-label={m.name}
                 >
@@ -174,9 +144,6 @@ export const SubscriptionCard = ({
                 </li>
               )}
             </ul>
-            <span className="text-xs text-gray-400 dark:text-gray-500">
-              {currentMonth}
-            </span>
           </div>
         )}
       </button>

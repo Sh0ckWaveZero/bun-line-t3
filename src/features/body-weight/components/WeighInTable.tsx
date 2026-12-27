@@ -160,7 +160,7 @@ export function WeighInTable({
   return (
     <div className="bg-card border-border overflow-hidden rounded-lg border">
       <div className="border-border flex items-center justify-between gap-3 border-b px-3 py-2.5 sm:px-4">
-        <p className="text-muted-foreground font-mono text-[11px]">
+        <p className="text-muted-foreground text-xs">
           {rows.length} รายการ
         </p>
         <label className="text-muted-foreground flex cursor-pointer items-center gap-2 text-xs">
@@ -243,7 +243,7 @@ export function WeighInTable({
               ].map((header) => (
                 <th
                   key={header}
-                  className="text-muted-foreground px-4 py-2.5 text-left font-mono text-[11px] font-medium tracking-wide"
+                  className="text-muted-foreground px-4 py-2.5 text-left text-xs font-medium"
                 >
                   {header}
                 </th>

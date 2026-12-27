@@ -1393,38 +1393,6 @@
     }
   }
 
-  .glow-fab-wrapper {
-    position: relative;
-    border-radius: 9999px;
-  }
-
-  .glow-fab-ring {
-    position: absolute;
-    inset: -4px;
-    border-radius: 9999px;
-    padding: 4px;
-    background: conic-gradient(
-      from calc((var(--start, 0) - 22) * 1deg),
-      transparent 0deg,
-      var(--primary) 45deg,
-      transparent 45deg
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    -webkit-mask-composite: destination-out;
-    filter: blur(6px);
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    pointer-events: none;
-  }
-
-  .glow-fab-wrapper:hover .glow-fab-ring,
-  .glow-fab-wrapper:active .glow-fab-ring {
-    opacity: 1;
-  }
-
   /* Month navigation swipe hints */
   .group[data-swipe-hint]::before {
     content: "";

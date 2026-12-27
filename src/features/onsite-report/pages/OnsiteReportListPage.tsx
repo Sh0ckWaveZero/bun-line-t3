@@ -27,7 +27,7 @@ const OnsiteReportListContent = () => {
             Onsite Service Report
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            รายงานเข้าบริการหน้างาน (FM-PM-01) — กรอกและสร้างเป็น PDF ได้จากที่เดียว
+            รายงานเข้าบริการหน้างาน (FM-PM-01)
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

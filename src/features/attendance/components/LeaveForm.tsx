@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Popover,
   PopoverContent,
@@ -24,7 +23,6 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
-  ClipboardList,
   Info,
 } from "lucide-react";
 
@@ -448,13 +446,9 @@ function LeaveFormCard({
   onSubmit,
 }: LeaveFormCardProps) {
   return (
-    <Card id="leave-form-card" className="shadow-sm">
+    <Card id="leave-form-card">
       <CardHeader className="pb-4">
-        <CardTitle
-          id="leave-form-title"
-          className="flex items-center gap-2 text-base"
-        >
-          <CalendarIcon className="text-primary h-4 w-4" aria-hidden="true" />
+        <CardTitle id="leave-form-title" className="text-base">
           ข้อมูลการลา
         </CardTitle>
       </CardHeader>
@@ -627,17 +621,10 @@ function LeaveHistoryCard({
   historyLoading,
 }: LeaveHistoryCardProps) {
   return (
-    <Card id="leave-history" className="shadow-sm">
+    <Card id="leave-history">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle
-            id="leave-history-title"
-            className="flex items-center gap-2 text-base"
-          >
-            <ClipboardList
-              className="text-primary h-4 w-4"
-              aria-hidden="true"
-            />
+          <CardTitle id="leave-history-title" className="text-base">
             ประวัติการลา
           </CardTitle>
           <nav
@@ -707,7 +694,7 @@ function LeaveHistoryCard({
           <ul
             id="leave-history-list"
             aria-label="รายการวันลา"
-            className="space-y-2"
+            className="divide-border divide-y"
           >
             {leaves.map((leave) => {
               const leaveType = LEAVE_TYPE_MAP[leave.type];
@@ -716,7 +703,7 @@ function LeaveHistoryCard({
                 <li
                   key={leave.id}
                   id={`leave-history-item-${leave.id}`}
-                  className="bg-card hover:bg-accent/30 flex items-center justify-between rounded-xl border px-3 py-2.5 transition-colors"
+                  className="flex items-center justify-between gap-3 py-2.5"
                 >
                   <div className="flex items-center gap-3">
                     {Icon ? (
@@ -738,9 +725,9 @@ function LeaveHistoryCard({
                       ) : null}
                     </div>
                   </div>
-                  <Badge variant="outline" className="shrink-0 text-xs">
+                  <span className="text-muted-foreground shrink-0 text-sm">
                     {leaveType?.label ?? leave.type}
-                  </Badge>
+                  </span>
                 </li>
               );
             })}

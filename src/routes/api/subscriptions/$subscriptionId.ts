@@ -24,6 +24,7 @@ const updateSubscriptionSchema = z.object({
   currency: z.string().optional(),
   billingDay: z.number().int().min(1).max(31).optional(),
   isActive: z.boolean().optional(),
+  startDate: z.string().pipe(z.coerce.date()).optional(),
   endDate: z
     .string()
     .transform((v) => new Date(v))

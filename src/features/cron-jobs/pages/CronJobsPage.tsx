@@ -11,7 +11,6 @@ import {
 import {
   Activity,
   AlertTriangle,
-  ArrowDownUp,
   Bell,
   CalendarClock,
   Check,
@@ -62,7 +61,6 @@ type JobFilter = "all" | "healthy" | "failing" | "paused";
 type EnvironmentFilter = "all" | JobEnvironment;
 type DisplayMode = "comfortable" | "compact";
 type CronJobNotice = { type: "success" | "error"; message: string };
-type CronJobsSource = ReturnType<typeof useCronJobs>["source"];
 type CronJobStatusCounts = ReturnType<typeof getCronJobStatusCounts>;
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
@@ -145,220 +143,6 @@ const TARGET_ICONS: Record<TargetKind, LucideIcon> = {
   security: CircleCheck,
 };
 
-const BAR_HEIGHTS = [
-  42, 58, 70, 48, 64, 52, 76, 46, 61, 55, 72, 48, 67, 57, 75, 51, 64, 43, 69,
-  58,
-];
-
-function getSparkHeight(status: RunStatus, index: number): number {
-  const base = BAR_HEIGHTS[index % BAR_HEIGHTS.length] ?? 55;
-
-  if (status === "failed") return Math.max(42, base - 8);
-  if (status === "timed-out") return Math.min(96, base + 18);
-  return base;
-}
-
-function MetricCard({
-  icon: Icon,
-  label,
-  value,
-  detail,
-  children,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  detail: string;
-  children: ReactNode;
-}) {
-  return (
-    <article className="border-slate-200/80 bg-white shadow-[0_8px_28px_rgba(16,24,40,0.04)] dark:border-white/[0.08] dark:bg-[#151719] dark:shadow-none">
-      <div className="flex items-start gap-3 p-5 pb-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 text-slate-600 dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-slate-200">
-          <Icon className="size-[18px]" strokeWidth={1.8} aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-            {label}
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-500">
-            {detail}
-          </p>
-        </div>
-      </div>
-      <div className="px-5 pb-4">
-        <p className="text-[27px] leading-tight font-semibold tracking-[-0.04em] text-slate-900 tabular-nums dark:text-white">
-          {value}
-        </p>
-        {children}
-      </div>
-    </article>
-  );
-}
-
-function StatusSegments({
-  healthy,
-  failing,
-  paused,
-}: {
-  healthy: number;
-  failing: number;
-  paused: number;
-}) {
-  const segments = [
-    ...Array.from({ length: healthy }, () => "healthy" as const),
-    ...Array.from({ length: failing }, () => "failing" as const),
-    ...Array.from({ length: paused }, () => "paused" as const),
-  ];
-
-  return (
-    <div className="mt-5 flex h-5 items-end gap-1" aria-hidden="true">
-      {segments.map((status, index) => (
-        <span
-          key={`${status}-${index}`}
-          className={cn(
-            "w-1 rounded-full",
-            status === "healthy" &&
-              "h-5 bg-emerald-500/80 dark:bg-emerald-400/80",
-            status === "failing" && "h-5 bg-rose-500/80 dark:bg-rose-400/80",
-            status === "paused" && "h-4 bg-violet-500/80 dark:bg-violet-400/80",
-          )}
-        />
-      ))}
-    </div>
-  );
-}
-
-function SuccessRateChart({ history }: { history: RunStatus[] }) {
-  const recentHistory = history.slice(-24);
-
-  if (recentHistory.length === 0) {
-    return (
-      <p className="mt-5 text-xs text-slate-500">
-        ยังไม่ได้เปิด execution history ของ cron worker
-      </p>
-    );
-  }
-
-  return (
-    <div className="mt-4">
-      <div className="relative h-12 overflow-hidden">
-        <div className="absolute top-2 right-0 left-0 border-t border-dashed border-emerald-400/60" />
-        <span className="absolute top-0 left-0 text-[10px] text-slate-500">
-          SLO 99.5%
-        </span>
-        <div className="absolute inset-x-0 bottom-0 flex h-8 items-end gap-1">
-          {recentHistory.map((status, index) => (
-            <span
-              key={`${status}-${index}`}
-              className={cn(
-                "w-full min-w-0 rounded-t-sm",
-                status === "failed"
-                  ? "bg-rose-400/90"
-                  : status === "timed-out"
-                    ? "bg-amber-400/90"
-                    : "bg-emerald-500/75 dark:bg-emerald-400/70",
-              )}
-              style={{ height: `${getSparkHeight(status, index)}%` }}
-            />
-          ))}
-        </div>
-      </div>
-      <div className="mt-2 flex items-center gap-4 text-[11px] text-slate-500">
-        <span className="flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-emerald-500" />
-          รอบสำเร็จ
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-amber-400" />
-          รอบมีปัญหา
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function FailedRunsChart({
-  failed,
-  timedOut,
-}: {
-  failed: number;
-  timedOut: number;
-}) {
-  const total = failed + timedOut;
-  const failedWidth = total === 0 ? 0 : (failed / total) * 100;
-  const timedOutWidth = total === 0 ? 0 : (timedOut / total) * 100;
-
-  return (
-    <div className="mt-5">
-      <div className="flex h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.08]">
-        <span
-          className="bg-rose-400 dark:bg-rose-400/90"
-          style={{ width: `${failedWidth}%` }}
-        />
-        <span
-          className="bg-amber-400 dark:bg-amber-400/90"
-          style={{ width: `${timedOutWidth}%` }}
-        />
-      </div>
-      <div className="mt-3 flex items-center gap-4 text-[11px] text-slate-500">
-        <span className="flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-rose-400" />
-          {failed} ล้มเหลว
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-amber-400" />
-          {timedOut} หมดเวลา
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function NextRunPreview({ jobs }: { jobs: CronJob[] }) {
-  const nextJob = jobs
-    .filter((job) => job.enabled && job.nextRun.iso)
-    .sort(
-      (left, right) =>
-        new Date(left.nextRun.iso ?? 0).getTime() -
-        new Date(right.nextRun.iso ?? 0).getTime(),
-    )[0];
-  const nextFailingJob = jobs.find(
-    (job) => getCronJobStatus(job) === "failing",
-  );
-  const jobToShow = nextJob ?? nextFailingJob;
-
-  return (
-    <div className="mt-4">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] text-slate-500">
-          รอบถัดไปที่กำลังจะทำงาน
-        </span>
-        <span className="text-sm font-semibold text-slate-800 tabular-nums dark:text-slate-100">
-          {nextJob?.nextRun.relative ?? "—"}
-        </span>
-      </div>
-      <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-white/[0.08]">
-        <span className="w-1/2 bg-slate-400/60 dark:bg-slate-500/70" />
-        <span className="w-1/2 bg-slate-200 dark:bg-white/[0.12]" />
-      </div>
-      <div className="mt-3 flex items-center gap-2 text-xs">
-        <Activity className="size-3.5 text-slate-500" aria-hidden="true" />
-        <span className="truncate text-slate-700 dark:text-slate-300">
-          {jobToShow?.name ?? "ยังไม่มีงานที่พร้อมทำงาน"}
-        </span>
-        <span className="shrink-0 rounded-md border border-slate-400/20 bg-slate-500/10 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
-          {nextFailingJob ? "มีงานล้มเหลว" : "กำลังจะทำงาน"}
-        </span>
-      </div>
-      <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
-        <CalendarClock className="size-3.5" aria-hidden="true" />
-        {jobToShow?.nextRun.at ?? "รอข้อมูลจาก scheduler"}
-      </p>
-    </div>
-  );
-}
-
 function StatusBadge({ status }: { status: RunStatus }) {
   const meta = RUN_STATUS_META[status];
 
@@ -374,6 +158,20 @@ function StatusBadge({ status }: { status: RunStatus }) {
   );
 }
 
+/** ข้อความเวลา/ระยะเวลา/HTTP ของรอบรัน */
+const formatRunDetail = (run: {
+  relative: string;
+  duration: string;
+  httpStatus?: number | null;
+}): string =>
+  [
+    run.relative,
+    `ใช้เวลา ${run.duration}`,
+    run.httpStatus ? `HTTP ${run.httpStatus}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
 function RunSparkline({
   history,
   details,
@@ -384,7 +182,7 @@ function RunSparkline({
   return (
     <TooltipProvider delayDuration={180} disableHoverableContent>
       <div
-        className="flex h-8 items-end gap-0.5"
+        className="flex h-5 items-center gap-0.5"
         role="group"
         aria-label={`ผลการทำงานย้อนหลัง ${history.length} รอบ`}
       >
@@ -394,8 +192,8 @@ function RunSparkline({
             const resolvedStatus = detail?.status ?? status;
             const meta = RUN_STATUS_META[resolvedStatus];
             const runLabel = detail
-              ? `${meta.label} · ${detail.relative} · ${detail.duration}${detail.httpStatus ? ` · HTTP ${detail.httpStatus}` : ""}`
-              : `${meta.label} · รอบที่ ${index + 1}`;
+              ? `${meta.label}, ${formatRunDetail(detail)}`
+              : `${meta.label}, รอบที่ ${index + 1}`;
 
             return (
               <Tooltip
@@ -410,12 +208,9 @@ function RunSparkline({
                     role="img"
                     aria-label={runLabel}
                     className={cn(
-                      "w-1.5 rounded-t-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-[#151719]",
+                      "h-full w-1.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-[#151719]",
                       meta.barClass,
                     )}
-                    style={{
-                      height: `${getSparkHeight(resolvedStatus, index)}%`,
-                    }}
                   />
                 </TooltipTrigger>
                 <TooltipContent
@@ -425,9 +220,7 @@ function RunSparkline({
                 >
                   <p className="font-semibold">{meta.label}</p>
                   <p className="mt-0.5 text-slate-300">
-                    {detail
-                      ? `${detail.relative} · ${detail.duration}${detail.httpStatus ? ` · HTTP ${detail.httpStatus}` : ""}`
-                      : `รอบที่ ${index + 1}`}
+                    {detail ? formatRunDetail(detail) : `รอบที่ ${index + 1}`}
                   </p>
                   {detail?.message && (
                     <p
@@ -535,7 +328,7 @@ function JobRow({
         <div className="flex flex-col items-start gap-1">
           <StatusBadge status={job.lastRun.status} />
           <span className="text-[11px] text-slate-500">
-            {job.lastRun.relative} · {job.lastRun.duration}
+            {formatRunDetail(job.lastRun)}
           </span>
           {(job.lastRun.status === "failed" ||
             job.lastRun.status === "timed-out") && (
@@ -592,7 +385,7 @@ function JobRow({
           type="button"
           onClick={() => onMenu(job)}
           aria-label={`จัดการ ${job.name}`}
-          className="cursor-pointer rounded-lg p-1.5 text-slate-400 opacity-70 transition-colors group-hover:opacity-100 hover:bg-slate-200 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:hover:bg-white/[0.08] dark:hover:text-slate-200"
+          className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:hover:bg-white/[0.08] dark:hover:text-slate-200"
         >
           <MoreHorizontal className="size-4" aria-hidden="true" />
         </button>
@@ -609,24 +402,24 @@ function EmptyJobsState({
   isLoading?: boolean;
 }) {
   return (
-    <div className="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="flex size-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-slate-500 dark:border-white/[0.1] dark:bg-white/[0.06]">
-        <Search className="size-5" aria-hidden="true" />
-      </div>
-      <h3 className="mt-4 text-sm font-semibold text-slate-800 dark:text-slate-100">
+    <div
+      className="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center"
+      role={isLoading ? "status" : undefined}
+    >
+      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
         {isLoading
           ? "กำลังโหลด Cron Jobs"
           : hasFilters
             ? "ไม่พบงานที่ตรงกับตัวกรอง"
             : "ยังไม่มี Cron job"}
       </h3>
-      <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">
-        {isLoading
-          ? "กำลังอ่านรายการจาก scheduler จริง"
-          : hasFilters
-            ? "ลองเปลี่ยนคำค้นหา สถานะ หรือเป้าหมาย แล้วค้นหาอีกครั้ง"
-            : "เพิ่มงานแรกเพื่อให้ dispatcher เริ่มจัดการตามตารางเวลา"}
-      </p>
+      {!isLoading && (
+        <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">
+          {hasFilters
+            ? "ลองเปลี่ยนคำค้นหา สถานะ หรือเป้าหมาย"
+            : "สร้างงานแรกเพื่อให้ระบบรันให้อัตโนมัติตามเวลาที่ตั้งไว้"}
+        </p>
+      )}
     </div>
   );
 }
@@ -699,7 +492,7 @@ function DialogShell({
       ref={dialogRef}
       tabIndex={-1}
       className={cn(
-        "fixed max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-inherit shadow-2xl backdrop:bg-slate-950/45 backdrop:backdrop-blur-sm dark:border-white/[0.1] dark:bg-[#17191c]",
+        "fixed max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-inherit shadow-2xl backdrop:bg-slate-950/45 dark:border-white/[0.1] dark:bg-[#17191c]",
         wide
           ? "w-[min(calc(100vw-2rem),48rem)]"
           : "w-[min(calc(100vw-2rem),32rem)]",
@@ -1036,7 +829,7 @@ function CronJobActionsDialog({
     <DialogShell
       open
       title={job.name}
-      description={`${job.command} · ${job.scheduleLabel}`}
+      description={job.scheduleLabel}
       onClose={onClose}
     >
       <div className="space-y-2">
@@ -1140,8 +933,7 @@ function CronJobLastRunDetails({ lastRun }: { lastRun: CronJob["lastRun"] }) {
         <StatusBadge status={lastRun.status} />
       </div>
       <p className="mt-1 text-[11px] text-slate-500">
-        {lastRun.relative} · {lastRun.duration}
-        {lastRun.httpStatus ? ` · HTTP ${lastRun.httpStatus}` : ""}
+        {formatRunDetail(lastRun)}
       </p>
       {lastRun.message && (
         <p
@@ -1163,44 +955,6 @@ function CronJobLastRunDetails({ lastRun }: { lastRun: CronJob["lastRun"] }) {
       )}
     </div>
   );
-}
-
-function getCronJobMetrics(jobs: CronJob[], generatedAt?: string) {
-  const executionHistory = jobs.flatMap((job) => job.runHistory);
-  const successfulRuns = executionHistory.filter(
-    (status) => status === "succeeded",
-  ).length;
-  const failedRuns = executionHistory.filter(
-    (status) => status === "failed",
-  ).length;
-  const timedOutRuns = executionHistory.filter(
-    (status) => status === "timed-out",
-  ).length;
-  const recordedRuns = executionHistory.filter(
-    (status) =>
-      status === "succeeded" || status === "failed" || status === "timed-out",
-  ).length;
-  const now = generatedAt ? new Date(generatedAt).getTime() : 0;
-
-  return {
-    activeJobs: jobs.filter((job) => job.enabled).length,
-    failingJobs: getCronJobStatusCounts(jobs).failing,
-    executionHistory,
-    successfulRuns,
-    failedRuns,
-    timedOutRuns,
-    recordedRuns,
-    successRate:
-      recordedRuns > 0
-        ? `${((successfulRuns / recordedRuns) * 100).toFixed(1)}%`
-        : "—",
-    nextHourRunCount: jobs.filter((job) => {
-      if (!job.enabled || !job.nextRun.iso) return false;
-      const nextRunAt = new Date(job.nextRun.iso).getTime();
-      return nextRunAt <= now + 60 * 60 * 1000;
-    }).length,
-    worstJob: jobs.find((job) => getCronJobStatus(job) === "failing"),
-  };
 }
 
 export function CronJobsPage() {
@@ -1268,12 +1022,6 @@ export function CronJobsPage() {
   const firstVisibleRow =
     filteredJobs.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const lastVisibleRow = Math.min(currentPage * pageSize, filteredJobs.length);
-
-  const metrics = useMemo(
-    () => getCronJobMetrics(jobs, source?.generatedAt),
-    [jobs, source?.generatedAt],
-  );
-  const { failingJobs, ...jobMetrics } = metrics;
 
   const handleResetFilters = () => {
     setActiveFilter("all");
@@ -1373,9 +1121,7 @@ export function CronJobsPage() {
     <main className="min-h-[calc(100vh-3.5rem)] bg-[#f5f7f8] px-4 py-7 text-slate-900 sm:px-6 lg:px-8 dark:bg-[#0d0f11] dark:text-slate-100">
       <div className="mx-auto max-w-[1640px]">
         <CronJobsHeader
-          jobsCount={jobs.length}
           timezone={source?.timezone ?? "Asia/Bangkok"}
-          failingJobs={failingJobs}
           environmentFilter={environmentFilter}
           onEnvironmentFilterChange={(value) => {
             setEnvironmentFilter(value);
@@ -1385,24 +1131,14 @@ export function CronJobsPage() {
         />
 
         <CronJobStatusMessages
-          isLoading={isLoading}
           isRefreshing={isRefreshing}
           error={error}
           onRefresh={refresh}
-          source={source}
           notice={notice}
           onDismissNotice={() => setNotice(null)}
         />
 
-        <CronJobsMetrics
-          jobs={jobs}
-          statusCounts={statusCounts}
-          {...jobMetrics}
-        />
-
         <CronJobsTableSection
-          jobsCount={jobs.length}
-          failingJobs={failingJobs}
           displayMode={displayMode}
           onDisplayModeChange={setDisplayMode}
           statusCounts={statusCounts}
@@ -1477,18 +1213,14 @@ export function CronJobsPage() {
 }
 
 interface CronJobsHeaderProps {
-  jobsCount: number;
   timezone: string;
-  failingJobs: number;
   environmentFilter: EnvironmentFilter;
   onEnvironmentFilterChange: (value: EnvironmentFilter) => void;
   onCreate: () => void;
 }
 
 function CronJobsHeader({
-  jobsCount,
   timezone,
-  failingJobs,
   environmentFilter,
   onEnvironmentFilterChange,
   onCreate,
@@ -1496,18 +1228,10 @@ function CronJobsHeader({
   return (
     <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
       <div>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-[28px] leading-none font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-            Cron Jobs
-          </h1>
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-            <Database className="size-3.5" aria-hidden="true" />
-            {failingJobs > 0 ? `${failingJobs} ล้มเหลว` : "PostgreSQL"}
-          </span>
-        </div>
-        <p className="mt-2 text-sm text-slate-500">
-          {jobsCount} งานจาก container cron · เวลา {timezone}
-        </p>
+        <h1 className="text-[28px] leading-none font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+          Cron Jobs
+        </h1>
+        <p className="mt-2 text-sm text-slate-500">เวลาตาม {timezone}</p>
       </div>
 
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -1521,7 +1245,7 @@ function CronJobsHeader({
             onChange={(event) =>
               onEnvironmentFilterChange(event.target.value as EnvironmentFilter)
             }
-            className="h-11 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm font-medium text-slate-700 shadow-sm transition-colors outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 sm:w-48 dark:border-white/[0.1] dark:bg-[#151719] dark:text-slate-200"
+            className="h-11 w-full cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-10 text-sm font-medium text-slate-700 transition-colors outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 sm:w-48 dark:border-white/[0.1] dark:bg-[#151719] dark:text-slate-200"
           >
             <option value="all">ทุกสภาพแวดล้อม</option>
             <option value="production">Production</option>
@@ -1536,10 +1260,10 @@ function CronJobsHeader({
         <button
           type="button"
           onClick={onCreate}
-          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
         >
           <Plus className="size-4" aria-hidden="true" />
-          งานใหม่
+          สร้างงานใหม่
         </button>
       </div>
     </header>
@@ -1547,39 +1271,22 @@ function CronJobsHeader({
 }
 
 interface CronJobStatusMessagesProps {
-  isLoading: boolean;
   isRefreshing: boolean;
   error: string | null;
   onRefresh: () => Promise<void>;
-  source: CronJobsSource;
   notice: CronJobNotice | null;
   onDismissNotice: () => void;
 }
 
 function CronJobStatusMessages({
-  isLoading,
   isRefreshing,
   error,
   onRefresh,
-  source,
   notice,
   onDismissNotice,
 }: CronJobStatusMessagesProps) {
   return (
     <>
-      {isLoading && (
-        <div
-          className="mt-5 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/[0.08] dark:bg-[#151719] dark:text-slate-300"
-          role="status"
-          aria-live="polite"
-        >
-          <LoaderCircle
-            className="size-4 animate-spin text-emerald-500"
-            aria-hidden="true"
-          />
-          กำลังอ่านสถานะจากระบบ Cron จริง…
-        </div>
-      )}
       {error && (
         <div
           className="mt-5 flex flex-col gap-3 rounded-xl border border-rose-400/25 bg-rose-500/10 px-4 py-3 text-sm text-rose-800 sm:flex-row sm:items-center sm:justify-between dark:text-rose-200"
@@ -1601,13 +1308,6 @@ function CronJobStatusMessages({
             />
             ลองใหม่
           </button>
-        </div>
-      )}
-      {source && !source.readOnly && !error && (
-        <div className="mt-5 flex items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
-          <Check className="size-4 shrink-0" aria-hidden="true" />
-          ตารางเวลาและ execution history อ่านจาก PostgreSQL; container cron
-          ทำหน้าที่ปลุก dispatcher ทุกนาที
         </div>
       )}
       {notice && (
@@ -1641,126 +1341,7 @@ function CronJobStatusMessages({
   );
 }
 
-interface CronJobsMetricsProps {
-  jobs: CronJob[];
-  statusCounts: CronJobStatusCounts;
-  activeJobs: number;
-  successRate: string;
-  recordedRuns: number;
-  successfulRuns: number;
-  executionHistory: RunStatus[];
-  failedRuns: number;
-  timedOutRuns: number;
-  worstJob: CronJob | undefined;
-  nextHourRunCount: number;
-}
-
-function CronJobsMetrics({
-  jobs,
-  statusCounts,
-  activeJobs,
-  successRate,
-  recordedRuns,
-  successfulRuns,
-  executionHistory,
-  failedRuns,
-  timedOutRuns,
-  worstJob,
-  nextHourRunCount,
-}: CronJobsMetricsProps) {
-  return (
-    <section
-      className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4"
-      aria-label="สรุปสถานะ Cron Jobs"
-    >
-      <MetricCard
-        icon={Activity}
-        label="งานที่เปิดใช้งาน"
-        value={`${activeJobs} จาก ${jobs.length}`}
-        detail="อ่านจากตาราง cron_jobs ใน PostgreSQL"
-      >
-        <StatusSegments
-          healthy={statusCounts.healthy}
-          failing={statusCounts.failing}
-          paused={statusCounts.paused}
-        />
-        <div className="mt-2 flex items-center gap-4 text-[11px] text-slate-500">
-          <span className="flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            {statusCounts.healthy} ปกติ
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-rose-500" />
-            {statusCounts.failing} ล้มเหลว
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-violet-500" />
-            {statusCounts.paused} หยุด
-          </span>
-        </div>
-      </MetricCard>
-
-      <MetricCard
-        icon={Activity}
-        label="อัตราสำเร็จ"
-        value={successRate}
-        detail={
-          recordedRuns > 0
-            ? `${successfulRuns} จาก ${recordedRuns} รอบ`
-            : "ยังไม่ได้เปิด execution history"
-        }
-      >
-        {recordedRuns > 0 && (
-          <div className="mt-1 inline-flex items-center rounded-md border border-slate-400/25 bg-slate-500/10 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-            คำนวณจาก telemetry จริง
-          </div>
-        )}
-        <SuccessRateChart history={executionHistory} />
-      </MetricCard>
-
-      <MetricCard
-        icon={CircleX}
-        label="รอบที่ล้มเหลว"
-        value={
-          executionHistory.length > 0 ? `${failedRuns + timedOutRuns}` : "—"
-        }
-        detail={
-          executionHistory.length > 0
-            ? `จาก ${jobs.filter((job) => job.runHistory.some((status) => status === "failed" || status === "timed-out")).length} งาน`
-            : "ยังไม่มี execution history"
-        }
-      >
-        <div className="mt-4 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-          <span className="text-xs text-slate-500">หนักสุด</span>
-          <Database className="size-4 text-slate-500" aria-hidden="true" />
-          <span className="truncate">
-            {worstJob?.name ?? "ยังไม่มีรอบที่ล้มเหลว"}
-          </span>
-          <span className="ml-auto shrink-0 text-xs text-slate-500">
-            {worstJob?.lastRun.relative ?? "—"}
-          </span>
-        </div>
-        <FailedRunsChart failed={failedRuns} timedOut={timedOutRuns} />
-      </MetricCard>
-
-      <MetricCard
-        icon={CalendarClock}
-        label="รอบถัดไป"
-        value={
-          jobs.find((job) => job.enabled && job.nextRun.iso)?.nextRun
-            .relative ?? "—"
-        }
-        detail={`${nextHourRunCount} งานในชั่วโมงถัดไป`}
-      >
-        <NextRunPreview jobs={jobs} />
-      </MetricCard>
-    </section>
-  );
-}
-
 interface CronJobsTableSectionProps {
-  jobsCount: number;
-  failingJobs: number;
   displayMode: DisplayMode;
   onDisplayModeChange: (mode: DisplayMode) => void;
   statusCounts: CronJobStatusCounts;
@@ -1789,10 +1370,8 @@ interface CronJobsTableSectionProps {
 
 function CronJobsTableSection(props: CronJobsTableSectionProps) {
   return (
-    <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_10px_34px_rgba(16,24,40,0.05)] dark:border-white/[0.08] dark:bg-[#151719] dark:shadow-none">
+    <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#151719]">
       <CronJobsTableHeading
-        jobsCount={props.jobsCount}
-        failingJobs={props.failingJobs}
         displayMode={props.displayMode}
         onDisplayModeChange={props.onDisplayModeChange}
       />
@@ -1830,41 +1409,30 @@ function CronJobsTableSection(props: CronJobsTableSectionProps) {
 }
 
 interface CronJobsTableHeadingProps {
-  jobsCount: number;
-  failingJobs: number;
   displayMode: DisplayMode;
   onDisplayModeChange: (mode: DisplayMode) => void;
 }
 
 function CronJobsTableHeading({
-  jobsCount,
-  failingJobs,
   displayMode,
   onDisplayModeChange,
 }: CronJobsTableHeadingProps) {
   return (
     <div className="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-white/[0.08]">
-      <div>
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-          งานทั้งหมด
-        </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          {jobsCount} งาน · {failingJobs} ล้มเหลว
-        </p>
-      </div>
+      <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        งานทั้งหมด
+      </h2>
       <button
         type="button"
-        aria-pressed={displayMode === "compact"}
         onClick={() =>
           onDisplayModeChange(
             displayMode === "compact" ? "comfortable" : "compact",
           )
         }
-        aria-label={`แสดงผล: ${displayMode === "compact" ? "โหมดกระชับ" : "โหมดสบาย"}`}
         className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none sm:self-auto dark:border-white/[0.1] dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.08]"
       >
         <SlidersHorizontal className="size-4" aria-hidden="true" />
-        แสดงผล
+        {displayMode === "compact" ? "แสดงแบบปกติ" : "แสดงแบบกระชับ"}
       </button>
     </div>
   );
@@ -2109,13 +1677,7 @@ function CronJobsTableRows({
               ["", "w-12"],
             ].map(([label, className]) => (
               <th key={label} className={cn("px-3 py-3", className)}>
-                <span className="inline-flex items-center gap-1.5">
-                  {label}
-                  <ArrowDownUp
-                    className="size-3 text-slate-400"
-                    aria-hidden="true"
-                  />
-                </span>
+                {label}
               </th>
             ))}
           </tr>

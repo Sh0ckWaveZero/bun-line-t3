@@ -51,11 +51,11 @@ export function TransactionRow({
             </p>
             <p
               id={`transaction-meta-${tx.id}`}
-              className="text-muted-foreground/60 mt-0.5 text-xs"
+              className="text-muted-foreground mt-0.5 flex flex-wrap gap-x-2 text-xs"
             >
-              {formatDateShortThai(tx.transDate)}
+              <span>{formatDateShortThai(tx.transDate)}</span>
               {tx.note && (
-                <span id={`transaction-note-${tx.id}`}> · {tx.note}</span>
+                <span id={`transaction-note-${tx.id}`}>{tx.note}</span>
               )}
             </p>
             {tx.tags && (
@@ -102,7 +102,7 @@ export function TransactionRow({
               id={`transaction-edit-btn-${tx.id}`}
               variant="ghost"
               size="icon"
-              className="text-muted-foreground/30 hover:text-primary hover:bg-primary/10 h-7 w-7 transition-colors sm:h-8 sm:w-8"
+              className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-7 w-7 transition-colors sm:h-8 sm:w-8"
               onClick={() => onEdit(tx)}
               aria-label="แก้ไข"
             >
@@ -113,7 +113,7 @@ export function TransactionRow({
             id={`transaction-delete-btn-${tx.id}`}
             variant="ghost"
             size="icon"
-            className="text-muted-foreground/30 hover:text-destructive hover:bg-destructive/10 h-7 w-7 transition-colors sm:h-8 sm:w-8"
+            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-7 w-7 transition-colors sm:h-8 sm:w-8"
             onClick={() => onDelete(tx.id)}
             aria-label="ลบ"
           >

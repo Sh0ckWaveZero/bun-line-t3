@@ -5,7 +5,6 @@ export function ApprovalSkeleton() {
     <div>
       <div className="border-b border-slate-200 px-5 py-5 sm:px-6 dark:border-white/[0.08]">
         <div className="skel-bar h-4 w-44 rounded-md" />
-        <div className="skel-bar mt-2.5 h-3 w-64 rounded-md" />
       </div>
       <div className="flex gap-6 border-b border-slate-200 px-5 py-4 sm:px-6 dark:border-white/[0.08]">
         {Array.from({ length: APPROVAL_TABS.length }, (_, index) => (

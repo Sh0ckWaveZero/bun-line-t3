@@ -3,30 +3,6 @@
  * All layout and colors use Tailwind + project theme variables.
  */
 
-/* ── PNL live dot pulse ── */
-@keyframes dca-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-.dca-live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  animation: dca-pulse 1.8s infinite;
-}
-
-/* ── Section label dots ── */
-.dca-dots {
-  flex: 1;
-  border-bottom: 1px dashed var(--border);
-  margin: 0 4px 4px;
-}
-
 /* ── Chart tooltip ── */
 .dca-tooltip {
   position: absolute;
@@ -82,12 +58,8 @@ table.dca-records {
   min-width: 28px;
 }
 
-/* ── Reduced motion (modern-web-guidance: motion) — ปิด pulse + width fill ── */
+/* ── Reduced motion (modern-web-guidance: motion) — ปิด width fill ── */
 @media (prefers-reduced-motion: reduce) {
-  .dca-live-dot {
-    animation: none;
-  }
-
   .dca-goal-fill {
     transition: none;
   }

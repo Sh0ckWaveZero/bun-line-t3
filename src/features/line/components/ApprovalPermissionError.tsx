@@ -6,7 +6,7 @@ export function ApprovalPermissionError({ message }: { message: string }) {
 
   return (
     <main className="min-h-[calc(100vh-3.5rem)] bg-[#f5f7f8] px-4 py-7 text-slate-900 dark:bg-[#0d0f11] dark:text-slate-100">
-      <div className="mx-auto flex max-w-md flex-col items-center rounded-2xl border border-slate-200/80 bg-white px-8 py-10 text-center shadow-[0_10px_34px_rgba(16,24,40,0.05)] dark:border-white/[0.08] dark:bg-[#151719] dark:shadow-none">
+      <div className="mx-auto flex max-w-md flex-col items-center rounded-2xl border border-slate-200/80 bg-white px-8 py-10 text-center dark:border-white/[0.08] dark:bg-[#151719]">
         <div className="flex size-14 items-center justify-center rounded-2xl border border-rose-400/25 bg-rose-500/10 text-rose-700 dark:text-rose-300">
           <CircleAlert className="size-6" aria-hidden="true" />
         </div>

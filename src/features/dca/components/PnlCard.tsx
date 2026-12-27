@@ -24,13 +24,9 @@ export const PnlCard = ({ summary }: PnlCardProps) => {
         id="dca-pnl-card"
         className="bg-card border-border flex h-full flex-col gap-4 rounded-lg border p-5"
       >
-        <div className="text-muted-foreground flex items-center justify-between text-[11px] font-medium tracking-wider uppercase">
-          <span>{t.pnl.unrealizedPnl}</span>
-          <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-normal text-green-600 normal-case dark:text-green-400">
-            <span className="dca-live-dot bg-muted" />
-            {t.pnl.live}
-          </span>
-        </div>
+        <h3 className="text-muted-foreground text-xs font-medium">
+          {t.pnl.unrealizedPnl}
+        </h3>
         <div>
           <div className="text-muted-foreground font-mono text-[32px] leading-none font-medium tracking-tighter sm:text-[40px]">
             &mdash;
@@ -41,7 +37,7 @@ export const PnlCard = ({ summary }: PnlCardProps) => {
         </div>
         <div className="border-border grid grid-cols-2 border-t pt-3.5">
           <div className="pr-3">
-            <div className="text-muted-foreground mb-1 text-[11px] font-medium tracking-wider uppercase">
+            <div className="text-muted-foreground mb-1 text-xs font-medium">
               {t.pnl.marketValue}
             </div>
             <div className="text-muted-foreground font-mono text-base font-medium">
@@ -49,7 +45,7 @@ export const PnlCard = ({ summary }: PnlCardProps) => {
             </div>
           </div>
           <div className="border-border border-l pl-4">
-            <div className="text-muted-foreground mb-1 text-[11px] font-medium tracking-wider uppercase">
+            <div className="text-muted-foreground mb-1 text-xs font-medium">
               {t.pnl.invested}
             </div>
             <div className="text-muted-foreground font-mono text-base font-medium">
@@ -74,19 +70,9 @@ export const PnlCard = ({ summary }: PnlCardProps) => {
       id="dca-pnl-card"
       className="bg-card border-border flex h-full flex-col gap-4 rounded-lg border p-5"
     >
-      {/* Header */}
-      <div className="text-muted-foreground flex items-center justify-between text-[11px] font-medium tracking-wider uppercase">
-        <span>{t.pnl.unrealizedPnl}</span>
-        <span className="flex items-center gap-1.5 font-mono text-[10px] tracking-normal text-green-600 normal-case dark:text-green-400">
-          <span
-            className="dca-live-dot"
-            style={{
-              background: hasPrice ? undefined : "var(--muted-foreground)",
-            }}
-          />
-          {t.pnl.live}
-        </span>
-      </div>
+      <h3 className="text-muted-foreground text-xs font-medium">
+        {t.pnl.unrealizedPnl}
+      </h3>
 
       {/* Value */}
       <div>
@@ -123,7 +109,7 @@ export const PnlCard = ({ summary }: PnlCardProps) => {
       {/* Split: Market Value / Invested */}
       <div className="border-border grid grid-cols-2 border-t pt-3.5">
         <div className="pr-3">
-          <div className="text-muted-foreground mb-1 text-[11px] font-medium tracking-wider uppercase">
+          <div className="text-muted-foreground mb-1 text-xs font-medium">
             {t.pnl.marketValue}
           </div>
           <div className="text-foreground font-mono text-base font-medium tracking-tight">
@@ -131,7 +117,7 @@ export const PnlCard = ({ summary }: PnlCardProps) => {
           </div>
         </div>
         <div className="border-border border-l pl-4">
-          <div className="text-muted-foreground mb-1 text-[11px] font-medium tracking-wider uppercase">
+          <div className="text-muted-foreground mb-1 text-xs font-medium">
             {t.pnl.invested}
           </div>
           <div className="text-foreground font-mono text-base font-medium tracking-tight">

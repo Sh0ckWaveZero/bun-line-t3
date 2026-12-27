@@ -320,10 +320,7 @@ export function BitkubConnectionSettings() {
   });
 
   return (
-    <SettingsSection
-      title="Bitkub"
-      description="จัดการ API key สำหรับอ่านประวัติคำสั่งซื้อ BTC/THB เพื่อทำ DCA"
-    >
+    <SettingsSection title="Bitkub">
       <div className="text-sm">
         <p>
           สถานะ:{" "}
@@ -345,10 +342,12 @@ export function BitkubConnectionSettings() {
         เพื่ออ่านประวัติคำสั่งซื้อ BTC/THB เท่านั้น และไม่อ่านยอดกระเป๋า
         การเชื่อมต่อสำเร็จไม่ได้ยืนยันว่าสิทธิ์ของ key ถูกจำกัดแล้ว
       </p>
-      <p className="text-muted-foreground text-sm">
-        เมื่อเปลี่ยน key ประวัติที่โหลดไว้ยังคงอยู่และรวมกับประวัติที่โหลดใหม่
-        ควรใช้ key จากบัญชี Bitkub เดิมเพื่อเก็บประวัติของบัญชีเดียวกัน
-      </p>
+      {(isConnected || isConnectionUnknown) && (
+        <p className="text-muted-foreground text-sm">
+          เมื่อเปลี่ยน key ประวัติที่โหลดไว้ยังคงอยู่และรวมกับประวัติที่โหลดใหม่
+          ควรใช้ key จากบัญชี Bitkub เดิมเพื่อเก็บประวัติของบัญชีเดียวกัน
+        </p>
+      )}
 
       {isConnectionUnknown && (
         <ConnectionUnknownBlock

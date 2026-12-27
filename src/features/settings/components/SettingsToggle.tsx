@@ -5,7 +5,6 @@ import type { SettingsToggleProps } from "../types";
 export function SettingsToggle({
   id,
   label,
-  description,
   checked,
   onCheckedChange,
   disabled,
@@ -19,9 +18,6 @@ export function SettingsToggle({
         >
           {label}
         </Label>
-        {description && (
-          <p className="text-muted-foreground mt-0.5 text-xs">{description}</p>
-        )}
       </div>
       <Switch
         id={id}

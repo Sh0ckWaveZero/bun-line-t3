@@ -88,10 +88,7 @@ const SummaryItem: React.FC<SummaryItemData & { className?: string }> = ({
   className,
 }) => (
   <div
-    className={cn(
-      "rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-3 sm:px-4 dark:border-white/[0.06] dark:bg-white/[0.02]",
-      className,
-    )}
+    className={className}
   >
     <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
       {label}

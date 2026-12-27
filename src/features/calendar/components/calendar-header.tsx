@@ -32,30 +32,21 @@ export function CalendarHeader({
       className="mb-6 flex items-end justify-between gap-6"
     >
       <div id="calendar-heading">
-        <p
-          id="calendar-eyebrow"
-          className="text-muted-foreground mb-1.5 text-[11px] font-semibold tracking-[0.18em] uppercase"
-        >
-          ปฏิทินทีม
-        </p>
         <h1
           id="calendar-title"
           className="text-foreground text-4xl leading-none font-black tracking-tight sm:text-5xl lg:text-6xl"
         >
-          {format(currentDate, "MMMM", { locale: th })}
+          {format(currentDate, "MMMM", { locale: th })} {buddhistYear}
         </h1>
         <div
           id="calendar-subtitle"
-          className="text-muted-foreground mt-2 flex items-center gap-3 text-sm font-medium"
+          className="text-muted-foreground mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium"
         >
-          <span id="calendar-year-info">
-            {format(currentDate, "yyyy")} · พ.ศ. {buddhistYear}
-          </span>
-          <span className="text-border">|</span>
-          <span id="calendar-summary-text">
-            วันทำงาน {workingDayCount} · วันหยุด {holidayCount} · วันลา{" "}
-            {leaveCount} · WFH {wfhCount} · On Site {onsiteCount}
-          </span>
+          <span>วันทำงาน {workingDayCount}</span>
+          <span>วันหยุด {holidayCount}</span>
+          <span>วันลา {leaveCount}</span>
+          <span>WFH {wfhCount}</span>
+          <span>On Site {onsiteCount}</span>
         </div>
       </div>
 

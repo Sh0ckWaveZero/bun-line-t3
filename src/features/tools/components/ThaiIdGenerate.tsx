@@ -11,7 +11,6 @@ import {
   Copy,
   Check,
   Shuffle,
-  Settings2,
   CreditCard,
   CheckCircle2,
   XCircle,
@@ -134,7 +133,6 @@ export default function ThaiIdGenerate() {
             โปรแกรมสุ่มเลขบัตรประชาชนไทย
           </h1>
           <p className="text-muted-foreground">
-            สุ่มเลขบัตรประชาชนไทยที่ถูกต้องตาม Check Digit Algorithm
             สำหรับทดสอบระบบหรือใช้เป็นข้อมูลตัวอย่าง
           </p>
         </div>
@@ -142,31 +140,21 @@ export default function ThaiIdGenerate() {
         <div className="grid gap-6 lg:grid-cols-[350px_1fr]">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings2 className="h-5 w-5" />
-                ตั้งค่า
-              </CardTitle>
+              <CardTitle>ตั้งค่า</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="space-y-3">
-                <Label className="text-sm font-semibold">ตัวเลือก</Label>
-                <div className="space-y-2">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="validation"
-                      checked={includeValidation}
-                      onCheckedChange={(checked) =>
-                        setIncludeValidation(!!checked)
-                      }
-                    />
-                    <Label
-                      htmlFor="validation"
-                      className="cursor-pointer text-sm font-normal"
-                    >
-                      แสดงช่องตรวจสอบเลขบัตร
-                    </Label>
-                  </div>
-                </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="validation"
+                  checked={includeValidation}
+                  onCheckedChange={(checked) => setIncludeValidation(!!checked)}
+                />
+                <Label
+                  htmlFor="validation"
+                  className="cursor-pointer text-sm font-normal"
+                >
+                  แสดงช่องตรวจสอบเลขบัตร
+                </Label>
               </div>
 
               <Separator />
@@ -247,11 +235,6 @@ export default function ThaiIdGenerate() {
                                 ? "เลขบัตรถูกต้อง"
                                 : "เลขบัตรไม่ถูกต้อง"}
                             </div>
-                            {validationResult && (
-                              <div className="text-xs text-green-600 dark:text-green-500">
-                                ผ่านการตรวจสอบ Check Digit
-                              </div>
-                            )}
                           </div>
                         </div>
                       </div>
@@ -287,32 +270,10 @@ export default function ThaiIdGenerate() {
           </div>
         </div>
 
-        <div className="bg-card space-y-4 rounded-lg border p-6">
-          <h2 className="text-xl font-semibold">คุณสมบัติ</h2>
-          <ul className="text-muted-foreground space-y-2 text-sm">
-            <li className="flex items-start gap-2">
-              <span className="text-primary">•</span>
-              <span>สุ่มเลขบัตรประชาชนที่ถูกต้องตาม Check Digit Algorithm</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-primary">•</span>
-              <span>คัดลอกเลขบัตรได้ด้วยปุ่มคลิกเดียว</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-primary">•</span>
-              <span>ตรวจสอบความถูกต้องของเลขบัตรประชาชน</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-primary">•</span>
-              <span>สุ่มได้สูงสุด 20 เลขบัตรพร้อมกัน</span>
-            </li>
-          </ul>
-        </div>
-
         <div className="space-y-2 rounded-lg border border-amber-500/50 bg-amber-500/10 p-6">
           <h3 className="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-400">
             <Info className="h-5 w-5" />
-            คำเตือนสำคัญ
+            คำเตือน
           </h3>
           <p className="text-sm text-amber-700/80 dark:text-amber-400/80">
             เลขบัตรประชาชนที่สร้างขึ้นเป็นเพียงตัวอย่างสำหรับการทดสอบเท่านั้น

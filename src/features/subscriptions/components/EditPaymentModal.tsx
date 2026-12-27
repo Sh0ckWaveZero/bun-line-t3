@@ -104,7 +104,7 @@ function EditPaymentModalContent({
     <dialog
       ref={dialogRef}
       aria-labelledby="edit-payment-title"
-      className="flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center"
+      className="flex items-end justify-center bg-black/50 sm:items-center"
       style={{
         /* ✅ UA ของ <dialog> บังคับ width/height: fit-content — ต้องบังคับเต็มจอ
            (โครงเดียวกับ CenteredModal) — showModal ดัน element เข้า top layer
@@ -243,7 +243,7 @@ function EditPaymentModalContent({
           {/* delete confirm */}
           {showDeleteConfirm && onDelete && (
             <DeleteConfirmBlock
-              title="⚠️ ยืนยันการลบรายการจ่ายเงิน?"
+              title="ยืนยันการลบรายการจ่ายเงิน?"
               description="ข้อมูลการจ่ายเงินรายการนี้จะถูกลบถาวร"
               onCancel={() => setShowDeleteConfirm(false)}
               onDelete={handleDelete}

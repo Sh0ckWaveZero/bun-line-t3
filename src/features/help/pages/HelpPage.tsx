@@ -8,7 +8,6 @@ import { useMemo, useState } from "react";
 
 interface CommandCategory {
   title: string;
-  description: string;
   commands: Command[];
 }
 
@@ -23,7 +22,6 @@ interface Command {
 const COMMAND_CATEGORIES: CommandCategory[] = [
   {
     title: "การลงเวลาทำงาน",
-    description: "คำสั่งสำหรับระบบลงเวลาเข้า-ออกงาน",
     commands: [
       {
         name: "work",
@@ -87,7 +85,6 @@ const COMMAND_CATEGORIES: CommandCategory[] = [
   },
   {
     title: "รายรับรายจ่าย",
-    description: "คำสั่งสำหรับบันทึกและดูสรุปรายรับรายจ่ายส่วนตัว",
     commands: [
       {
         name: "จ่าย",
@@ -130,7 +127,6 @@ const COMMAND_CATEGORIES: CommandCategory[] = [
   },
   {
     title: "การลาป่วย/ลาพักผ่อน",
-    description: "คำสั่งสำหรับจัดการการลางาน",
     commands: [
       {
         name: "leave",
@@ -146,7 +142,6 @@ const COMMAND_CATEGORIES: CommandCategory[] = [
   },
   {
     title: "ข้อมูลคริปโตเคอเรนซี",
-    description: "คำสั่งสำหรับดูราคาคริปโตเคอเรนซี",
     commands: [
       {
         name: "bitkub",
@@ -201,7 +196,6 @@ const COMMAND_CATEGORIES: CommandCategory[] = [
   },
   {
     title: "กราฟและชาร์ท",
-    description: "คำสั่งสำหรับดูกราฟราคาคริปโตเคอเรนซี",
     commands: [
       {
         name: "chart",
@@ -223,7 +217,6 @@ const COMMAND_CATEGORIES: CommandCategory[] = [
   },
   {
     title: "ข้อมูลอื่นๆ",
-    description: "คำสั่งสำหรับดูข้อมูลทั่วไป",
     commands: [
       {
         name: "gold",
@@ -257,7 +250,6 @@ const COMMAND_CATEGORIES: CommandCategory[] = [
   },
   {
     title: "เครื่องมือสำหรับนักพัฒนา",
-    description: "คำสั่งสำหรับเครื่องมือช่วยเหลือนักพัฒนาและการทดสอบ",
     commands: [
       {
         name: "สุ่มเลขบัตร",
@@ -320,7 +312,7 @@ export function HelpPage() {
             คู่มือคำสั่ง LINE Bot
           </h1>
           <p className="text-muted-foreground mt-2 text-sm">
-            คำสั่งทั้งหมดที่ใช้ได้ในแชท LINE พิมพ์ตามนี้ได้เลย
+            พิมพ์คำสั่งในแชท LINE ได้ทั้งภาษาไทยและอังกฤษ
           </p>
 
           <div className="relative mt-6">
@@ -365,14 +357,9 @@ export function HelpPage() {
           <div className="space-y-12">
             {filteredCategories.map((category) => (
               <section key={category.title}>
-                <div className="mb-4">
-                  <h2 className="text-foreground text-[1.125rem] font-semibold">
-                    {category.title}
-                  </h2>
-                  <p className="text-muted-foreground mt-0.5 text-sm">
-                    {category.description}
-                  </p>
-                </div>
+                <h2 className="text-foreground mb-4 text-[1.125rem] font-semibold">
+                  {category.title}
+                </h2>
 
                 <div className="space-y-2">
                   {category.commands.map((command) => (
@@ -429,7 +416,7 @@ export function HelpPage() {
                       <div className="border-border border-t px-4 pt-3 pb-4">
                         <div className="space-y-3">
                           <div>
-                            <p className="text-muted-foreground mb-1.5 text-xs font-medium tracking-wider uppercase">
+                            <p className="text-muted-foreground mb-1.5 text-xs font-medium">
                               การใช้งาน
                             </p>
                             <code className="bg-muted text-foreground rounded-md px-2 py-0.5 font-mono text-[0.8125rem]">
@@ -438,7 +425,7 @@ export function HelpPage() {
                           </div>
 
                           <div>
-                            <p className="text-muted-foreground mb-1.5 text-xs font-medium tracking-wider uppercase">
+                            <p className="text-muted-foreground mb-1.5 text-xs font-medium">
                               ตัวอย่าง
                             </p>
                             <div className="flex flex-wrap gap-1.5">
@@ -455,7 +442,7 @@ export function HelpPage() {
 
                           {command.aliases.length > 0 && (
                             <div className="sm:hidden">
-                              <p className="text-muted-foreground mb-1.5 text-xs font-medium tracking-wider uppercase">
+                              <p className="text-muted-foreground mb-1.5 text-xs font-medium">
                                 ชื่อเรียกอื่น
                               </p>
                               <div className="flex flex-wrap gap-1.5">
@@ -484,9 +471,6 @@ export function HelpPage() {
         <footer className="border-border mt-16 border-t pt-6 text-center">
           <p className="text-muted-foreground text-xs">
             &copy; {currentYear} Bun LINE T3
-          </p>
-          <p className="text-muted-foreground mt-1 text-xs">
-            ใช้คำสั่งได้ทั้งภาษาไทยและอังกฤษ พิมพ์ในแชท LINE ได้เลย
           </p>
         </footer>
       </div>

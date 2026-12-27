@@ -10,7 +10,7 @@ import type {
   SubscriptionPayment,
   UpdatePaymentInput,
 } from "../types";
-import { getDueDate } from "../helpers";
+import { getDueDate, isBillingMonth } from "../helpers";
 import {
   getSubscriptionAccessWhere,
   SubscriptionAccessError,
@@ -222,6 +222,7 @@ export async function generateNextMonthPayments(
   const now = new Date();
   const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   const billingMonth = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}`;
+  if (!isBillingMonth(billingMonth, subscription)) return 0;
   const dueDate = getDueDate(subscription.billingDay, billingMonth);
 
   const { count } = await db.subscriptionPayment.createMany({

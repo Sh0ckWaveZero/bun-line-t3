@@ -36,7 +36,7 @@ export const RoundHistory = ({ history }: { history: RoundRecord[] }) => {
               <p className="text-muted-foreground text-xs">
                 {record.votes
                   .map((entry) => `${entry.name}: ${entry.vote}`)
-                  .join(" · ") || "No scores"}
+                  .join(", ") || "No scores"}
               </p>
             </div>
             <div className="flex items-center gap-2">

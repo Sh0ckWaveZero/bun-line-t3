@@ -63,7 +63,7 @@ export function MobileNav({
                 id={`mobile-nav-${item.id}-section`}
                 className="border-border border-t pt-4"
               >
-                <h3 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wider uppercase">
+                <h3 className="text-muted-foreground mb-2 text-xs font-semibold">
                   {item.label}
                 </h3>
                 <div className="flex flex-col space-y-2 pl-2">

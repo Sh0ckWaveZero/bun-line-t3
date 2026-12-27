@@ -36,7 +36,6 @@ export interface SettingsSectionProps {
 export interface SettingsToggleProps {
   id: string;
   label: string;
-  description?: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;

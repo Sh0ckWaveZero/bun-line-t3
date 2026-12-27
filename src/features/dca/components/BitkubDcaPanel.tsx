@@ -93,7 +93,7 @@ export function BitkubDcaPanel({ onImported }: { onImported: () => void }) {
           className="group hover:bg-muted/40 focus-visible:ring-ring flex min-h-11 w-full cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           <span className="min-w-0 text-lg font-semibold">
-            Bitkub · นำเข้ารายการซื้อ BTC
+            นำเข้ารายการซื้อ BTC จาก Bitkub
           </span>
           <span className="ml-auto flex shrink-0 items-center gap-2">
             <BitkubConnectionStatusPill connection={connection} />
@@ -108,8 +108,7 @@ export function BitkubDcaPanel({ onImported }: { onImported: () => void }) {
       </h2>
       <div id="bitkub-panel-content" hidden={!isExpanded} className="space-y-4">
         <p className="text-muted-foreground text-sm">
-          โหลดประวัติซื้อจาก Bitkub เมื่อกดปุ่มเท่านั้น
-          แล้วเลือกรายการที่ต้องการนำเข้า DCA{" "}
+          โหลดประวัติซื้อแล้วเลือกรายการที่ต้องการนำเข้า{" "}
           <Link
             to="/settings"
             className="text-primary underline-offset-4 hover:underline"
@@ -138,6 +137,7 @@ export function BitkubDcaPanel({ onImported }: { onImported: () => void }) {
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
+              variant="outline"
               disabled={isBusy}
               onClick={() => handleSync()}
               className="gap-2"

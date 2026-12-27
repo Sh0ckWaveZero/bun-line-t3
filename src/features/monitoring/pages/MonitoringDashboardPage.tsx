@@ -1,20 +1,8 @@
 "use client";
 
 import React, { useState, memo } from "react";
-import {
-  LazyBarChart,
-  LazyDoughnutChart,
-} from "@/components/charts/LazyCharts";
-import {
-  AlertTriangle,
-  Activity,
-  Database,
-  Shield,
-  Zap,
-  RefreshCw,
-  Clock,
-  Users,
-} from "lucide-react";
+import { LazyBarChart } from "@/components/charts/LazyCharts";
+import { AlertTriangle, Activity, Zap, RefreshCw, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useChartTheme } from "@/hooks/useChartTheme";
 import { PendingApprovalModal } from "@/components/auth/PendingApprovalModal";
@@ -115,11 +103,6 @@ const SERVICE_LABELS: Record<string, string> = {
   rateLimit: "Rate Limit",
 };
 
-const SERVICE_ICONS: Record<string, React.ElementType> = {
-  database: Database,
-  authentication: Shield,
-};
-
 const ALERT_LEVEL_MAP = {
   critical: {
     label: "วิกฤต",
@@ -182,16 +165,12 @@ const OverviewCard = memo(function OverviewCard({
   sub,
   icon: Icon,
   iconClass,
-  badgeText,
-  badgeClassName,
 }: {
   label: string;
   value: string;
   sub?: string;
   icon: React.ElementType;
   iconClass?: string;
-  badgeText?: string;
-  badgeClassName?: string;
 }) {
   return (
     <div className="bg-card rounded-xl border p-5">
@@ -210,63 +189,6 @@ const OverviewCard = memo(function OverviewCard({
           )}
         />
       </div>
-      {badgeText && (
-        <div className="mt-3">
-          <span
-            className={cn(
-              "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium",
-              badgeClassName,
-            )}
-          >
-            {badgeText}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-});
-
-const HealthScoreChart = memo(function HealthScoreChart({
-  score,
-}: {
-  score: number;
-}) {
-  const { isDark } = useChartTheme();
-  const scoreColor =
-    score >= 80
-      ? "rgb(16, 185, 129)"
-      : score >= 60
-        ? "rgb(245, 158, 11)"
-        : "rgb(239, 68, 68)";
-  const remainderColor = isDark
-    ? "rgba(148, 163, 184, 0.25)"
-    : "rgb(229, 231, 235)";
-
-  return (
-    <div className="bg-card rounded-xl border p-5">
-      <h3 className="text-muted-foreground mb-3 text-sm font-medium">
-        คะแนนสุขภาพระบบ
-      </h3>
-      <div className="flex h-48 items-center justify-center">
-        <div className="h-44 w-44">
-          <LazyDoughnutChart
-            slices={[
-              { label: "คะแนน", value: score, color: scoreColor },
-              {
-                label: "ที่เหลือ",
-                value: Math.max(0, 100 - score),
-                color: remainderColor,
-              },
-            ]}
-            centerValue={`${score}%`}
-            showLegend={false}
-            ariaLabel="กราฟโดนัทคะแนนสุขภาพระบบ"
-          />
-        </div>
-      </div>
-      <p className="text-foreground mt-2 text-center font-mono text-2xl font-bold">
-        {score}%
-      </p>
     </div>
   );
 });
@@ -317,14 +239,13 @@ const ServicesGrid = memo(function ServicesGrid({
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {Object.entries(services).map(([key, online]) => {
-        const Icon = SERVICE_ICONS[key];
         return (
           <div
             key={key}
             className="bg-card flex items-center gap-2.5 rounded-xl border px-3.5 py-3"
           >
-            {Icon && <Icon className="text-muted-foreground h-4 w-4" />}
             <span
+              aria-hidden="true"
               className={cn(
                 "h-2 w-2 rounded-full",
                 online ? "bg-emerald-500" : "bg-red-500",
@@ -333,6 +254,11 @@ const ServicesGrid = memo(function ServicesGrid({
             <span className="text-foreground text-xs font-medium">
               {SERVICE_LABELS[key] ?? key}
             </span>
+            {!online && (
+              <span className="text-xs font-medium text-red-700 dark:text-red-300">
+                ขัดข้อง
+              </span>
+            )}
           </div>
         );
       })}
@@ -412,7 +338,7 @@ const LogTable = memo(function LogTable({
             <div className="min-w-0 flex-1">
               <p className="text-foreground text-sm">{log.message}</p>
               <p className="text-muted-foreground mt-0.5 text-xs">
-                {log.source} ·{" "}
+                <span className="mr-3">{log.source}</span>
                 {MONITORING_TIMESTAMP_FORMATTER.format(new Date(log.timestamp))}
               </p>
             </div>
@@ -496,9 +422,6 @@ export function MonitoringDashboardPage() {
               <h1 className="text-foreground text-lg font-semibold">
                 ตรวจสอบระบบ
               </h1>
-              <p className="text-muted-foreground mt-0.5 text-sm">
-                สถานะและประสิทธิภาพของระบบแบบเรียลไทม์
-              </p>
             </div>
             <div className="flex items-center gap-3">
               {lastUpdateText && (
@@ -538,55 +461,40 @@ export function MonitoringDashboardPage() {
         {monitoringData && (
           <div className="space-y-6">
             <section>
-              <h2 className="text-muted-foreground mb-3 text-sm font-semibold tracking-wide uppercase">
+              <h2 className="text-foreground mb-3 text-lg font-semibold">
                 ภาพรวม
               </h2>
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
                 <OverviewCard
                   label="สถานะระบบ"
                   value={statusCfg.label}
                   sub={`คะแนน ${monitoringData.systemHealth.score}/100`}
                   icon={Activity}
                   iconClass={statusCfg.color}
-                  badgeText={monitoringData.systemHealth.status}
-                  badgeClassName={statusCfg.badge}
                 />
                 <OverviewCard
                   label="ระยะเวลาทำงาน"
                   value={formatUptime(monitoringData.systemHealth.uptime)}
                   sub="นับจากรีสตาร์ทล่าสุด"
                   icon={Clock}
-                  iconClass="text-ocean-500"
                 />
                 <OverviewCard
                   label="เวลาตอบสนอง"
                   value={`${monitoringData.metrics.responseTime}ms`}
-                  sub="API response time"
                   icon={Zap}
-                  iconClass="text-amber-500"
-                />
-                <OverviewCard
-                  label="ผู้ใช้งาน"
-                  value={`${monitoringData.metrics.activeUsers}`}
-                  sub="ผู้ใช้ที่ลงทะเบียน"
-                  icon={Users}
-                  iconClass="text-emerald-500"
                 />
               </div>
             </section>
 
             <section>
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <HealthScoreChart score={monitoringData.systemHealth.score} />
-                <ResourceChart
-                  memory={monitoringData.metrics.memoryUsage.percentage}
-                  disk={monitoringData.metrics.diskUsage.percentage}
-                />
-              </div>
+              <ResourceChart
+                memory={monitoringData.metrics.memoryUsage.percentage}
+                disk={monitoringData.metrics.diskUsage.percentage}
+              />
             </section>
 
             <section>
-              <h2 className="text-muted-foreground mb-3 text-sm font-semibold tracking-wide uppercase">
+              <h2 className="text-foreground mb-3 text-lg font-semibold">
                 บริการ
               </h2>
               <ServicesGrid services={monitoringData.services} />
@@ -594,7 +502,7 @@ export function MonitoringDashboardPage() {
 
             {monitoringData.alerts.length > 0 && (
               <section>
-                <h2 className="text-muted-foreground mb-3 text-sm font-semibold tracking-wide uppercase">
+                <h2 className="text-foreground mb-3 text-lg font-semibold">
                   แจ้งเตือน ({monitoringData.alerts.length})
                 </h2>
                 <AlertsList alerts={monitoringData.alerts} />
@@ -602,7 +510,7 @@ export function MonitoringDashboardPage() {
             )}
 
             <section>
-              <h2 className="text-muted-foreground mb-3 text-sm font-semibold tracking-wide uppercase">
+              <h2 className="text-foreground mb-3 text-lg font-semibold">
                 บันทึกล่าสุด
               </h2>
               <LogTable logs={monitoringData.recentLogs} />
@@ -610,19 +518,13 @@ export function MonitoringDashboardPage() {
 
             {monitoringData.recommendations.length > 0 && (
               <section>
-                <h2 className="text-muted-foreground mb-3 text-sm font-semibold tracking-wide uppercase">
+                <h2 className="text-foreground mb-3 text-lg font-semibold">
                   ข้อเสนอแนะ
                 </h2>
-                <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-950/30">
-                  <ul className="space-y-1.5">
+                <div className="bg-card rounded-xl border p-5">
+                  <ul className="text-foreground list-disc space-y-1.5 pl-5 text-sm">
                     {monitoringData.recommendations.map((rec) => (
-                      <li
-                        key={rec}
-                        className="flex items-start gap-2 text-sm text-blue-800 dark:text-blue-300"
-                      >
-                        <span className="mt-0.5 text-blue-500">·</span>
-                        <span>{rec}</span>
-                      </li>
+                      <li key={rec}>{rec}</li>
                     ))}
                   </ul>
                 </div>

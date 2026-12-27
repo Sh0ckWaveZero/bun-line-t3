@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Plus, RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDcaLocale } from "@/features/dca/lib/dca-locale-context";
@@ -18,22 +17,8 @@ export const DcaTopbar = ({
   onRefresh,
   isLoading,
 }: DcaTopbarProps) => {
-  const [time, setTime] = useState<string>("");
   const { locale, setLocale, t } = useDcaLocale();
   const toggleLocale = () => setLocale(locale === "th" ? "en" : "th");
-
-  useEffect(() => {
-    const tick = () =>
-      setTime(
-        new Date().toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      );
-    tick();
-    const id = setInterval(tick, 30_000);
-    return () => clearInterval(id);
-  }, []);
 
   return (
     <header
@@ -45,24 +30,13 @@ export const DcaTopbar = ({
         <div className="grid h-7 w-7 place-items-center rounded-md bg-orange-500 font-mono text-[15px] font-bold text-white">
           &#8383;
         </div>
-        <div>
-          <div className="text-foreground text-sm font-semibold tracking-tight">
-            {t.topbar.title}
-          </div>
-          <div className="text-muted-foreground font-mono text-xs">
-            {t.topbar.subtitle}
-          </div>
-        </div>
+        <h1 className="text-foreground text-lg font-semibold">
+          {t.topbar.title}
+        </h1>
       </div>
 
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-2">
-        {time && (
-          <span className="text-muted-foreground mr-2 hidden font-mono text-[11px] sm:inline">
-            {t.topbar.lastSync} &middot; {time}
-          </span>
-        )}
-
         <Button
           variant="outline"
           size="sm"
@@ -124,11 +98,7 @@ export const DcaTopbar = ({
           </span>
         </button>
 
-        <Button
-          size="sm"
-          onClick={onAdd}
-          className="gap-1.5 bg-orange-500 text-xs text-white hover:bg-orange-600"
-        >
+        <Button size="sm" onClick={onAdd} className="gap-1.5 text-xs">
           <Plus className="h-3.5 w-3.5" />
           {t.topbar.addDca}
         </Button>

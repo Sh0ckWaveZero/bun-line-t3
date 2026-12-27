@@ -72,9 +72,6 @@ function DayCellHolidayChip({
       className="bg-destructive/10 text-destructive flex items-center gap-1 rounded px-1 py-px text-[10px] leading-tight font-semibold lg:px-1.5 lg:py-0.5 lg:text-[11px]"
       title={holiday.nameThai}
     >
-      <span className="bg-destructive text-destructive-foreground flex h-3 w-3 shrink-0 items-center justify-center rounded-full text-[8px] lg:h-3.5 lg:w-3.5">
-        ★
-      </span>
       <span className="min-w-0 truncate">{holiday.nameThai}</span>
     </div>
   );

@@ -49,7 +49,7 @@ interface FormSectionProps {
 }
 
 export const FormSection = ({ title, children }: FormSectionProps) => (
-  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/[0.08] dark:bg-white/[0.03]">
+  <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/[0.08] dark:bg-white/[0.03]">
     <h2 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-100">
       {title}
     </h2>

@@ -15,9 +15,8 @@ import {
 import { useAttendanceReport } from "@/features/attendance/hooks/useAttendanceReport";
 import { PendingApprovalModal } from "@/components/auth/PendingApprovalModal";
 import { useLineApproval } from "@/lib/auth/hooks/useLineApproval";
-import { roundToOneDecimal } from "@/lib/utils/number";
 import { cn } from "@/lib/utils";
-import { CalendarCheck, CalendarDays } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 /** skeleton อยู่ต่อหลัง reveal เพื่อเล่น fade-out ให้จบ (--reveal-dur 400ms + buffer) */
 const SKELETON_REMOVE_DELAY_MS = 450;
@@ -37,13 +36,7 @@ function AttendanceReportSkeleton() {
         )}
       >
         {SUMMARY_CARD_SPANS.map((span, index) => (
-          <div
-            key={index}
-            className={cn(
-              "rounded-xl border border-slate-200/80 bg-slate-50/60 px-3 py-3 sm:px-4 dark:border-white/[0.06] dark:bg-white/[0.02]",
-              span,
-            )}
-          >
+          <div key={index} className={span}>
             <div className="skel-bar h-3 w-16 rounded-md" />
             <div className="skel-bar mt-2 h-6 w-12 rounded-md" />
           </div>
@@ -55,20 +48,14 @@ function AttendanceReportSkeleton() {
       </div>
       <div className="grid grid-cols-1 gap-4 px-5 py-5 sm:px-6 lg:grid-cols-2">
         {Array.from({ length: 2 }, (_, index) => (
-          <div
-            key={index}
-            className="rounded-xl border border-slate-200/80 p-4 dark:border-white/[0.06]"
-          >
+          <div key={index}>
             <div className="skel-bar h-3 w-40 rounded-md" />
             <div className="skel-bar mt-4 h-48 w-full rounded-lg" />
           </div>
         ))}
       </div>
       <div className="border-t border-slate-200 px-5 pt-5 pb-4 sm:px-6 dark:border-white/[0.08]">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <div className="skel-bar h-4 w-44 rounded-md" />
-          <div className="skel-bar hidden h-3 w-52 rounded-md sm:block" />
-        </div>
+        <div className="skel-bar h-4 w-44 rounded-md" />
 
         {/* มือถือ: โครงเดียวกับรายการแบบแถวของ AttendanceTable */}
         <div className="mt-3 divide-y divide-slate-200/80 border-t border-slate-200/80 sm:hidden dark:divide-white/[0.07] dark:border-white/[0.08]">
@@ -126,7 +113,6 @@ export function AttendanceReportPage() {
   const {
     session,
     report,
-    loading,
     error,
     selectedMonth,
     setSelectedMonth,
@@ -168,26 +154,15 @@ export function AttendanceReportPage() {
       <main className="min-h-[calc(100vh-3.5rem)] bg-[#f5f7f8] py-7 text-slate-900 dark:bg-[#0d0f11] dark:text-slate-100">
         <div className="container mx-auto px-4">
           <header>
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-[28px] leading-none font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-                รายงานการเข้างานรายเดือน
-              </h1>
-              {report && !loading && (
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                  <CalendarCheck className="size-3.5" aria-hidden="true" />
-                  เข้างาน {roundToOneDecimal(report.attendanceRate)}%
-                </span>
-              )}
-            </div>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-              ติดตามและจัดการเวลาการทำงานของคุณ
-            </p>
+            <h1 className="text-[28px] leading-none font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
+              รายงานการเข้างานรายเดือน
+            </h1>
           </header>
 
           {error && <ErrorMessage message={error} className="mt-5" />}
 
           <section
-            className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_10px_34px_rgba(16,24,40,0.05)] dark:border-white/[0.08] dark:bg-[#151719] dark:shadow-none"
+            className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#151719]"
             aria-label="รายงานการเข้างานรายเดือน"
           >
             <div className={cn("t-skel", isRevealed && "is-revealed")}>

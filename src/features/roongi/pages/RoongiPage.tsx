@@ -109,14 +109,11 @@ export function RoongiPage() {
         </Suspense>
       )}
       <div className="mb-7 max-w-2xl">
-        <p className="text-primary mb-2 text-sm font-semibold">
-          ตรวจสลาก · สนุกกับตัวเลข
-        </p>
         <h1 className="text-3xl font-bold tracking-tight">
           รู้งี้<span className="text-primary">.</span>
         </h1>
         <p className="text-muted-foreground mt-2 text-sm">
-          ตรวจสลากของคุณ แล้วมาดูกันว่าใกล้รางวัลแค่ไหน
+          ตรวจสลากและดูว่าเลขของคุณใกล้รางวัลแค่ไหน
         </p>
       </div>
       <div className="grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]">

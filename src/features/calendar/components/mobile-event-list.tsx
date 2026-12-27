@@ -146,7 +146,7 @@ function MobileEventCardHeader({
           <p className="text-foreground text-2xl leading-none font-black">
             {format(date, "d")}
           </p>
-          <p className="text-muted-foreground mt-0.5 text-[10px] font-bold uppercase">
+          <p className="text-muted-foreground mt-0.5 text-[10px] font-bold">
             {format(date, "MMM", { locale: th })}
           </p>
         </div>

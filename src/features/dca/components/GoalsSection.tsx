@@ -149,16 +149,16 @@ export const GoalsSection = ({ orders }: GoalsSectionProps) => {
       className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"
     >
       {/* Goal: Fiat Invested */}
-      <div className="bg-card border-border/80 rounded-lg border p-4 shadow-sm sm:p-5">
+      <div className="bg-card border-border/80 rounded-lg border p-4 sm:p-5">
         <div className="mb-2.5 flex items-baseline justify-between">
-          <h3 className="text-foreground/80 text-xs font-semibold tracking-wider uppercase">
+          <h3 className="text-foreground text-sm font-semibold">
             {t.goals.goalFiatInvested}
           </h3>
           <div className="text-foreground font-mono text-lg font-medium tracking-tight sm:text-xl">
             {progressFiat.toFixed(2)}%
           </div>
         </div>
-        <div className="bg-muted/70 border-border h-2.5 overflow-hidden rounded-sm border">
+        <div className="bg-muted h-2.5 overflow-hidden rounded-sm">
           <div
             className="dca-goal-fill h-full rounded-sm"
             style={{
@@ -168,7 +168,7 @@ export const GoalsSection = ({ orders }: GoalsSectionProps) => {
             }}
           />
         </div>
-        <div className="text-muted-foreground mt-1.5 flex items-center justify-between text-[10px]">
+        <div className="text-muted-foreground mt-1.5 flex items-center justify-between text-xs">
           <span className="font-mono">&#3647;{fmtInt(spendFiat)}</span>
           {editing === "goalFiat" ? (
             <span className="flex items-center gap-1">
@@ -217,16 +217,16 @@ export const GoalsSection = ({ orders }: GoalsSectionProps) => {
       </div>
 
       {/* Goal: Total Satoshi */}
-      <div className="bg-card border-border/80 rounded-lg border p-4 shadow-sm sm:p-5">
+      <div className="bg-card border-border/80 rounded-lg border p-4 sm:p-5">
         <div className="mb-2.5 flex items-baseline justify-between">
-          <h3 className="text-foreground/80 text-xs font-semibold tracking-wider uppercase">
+          <h3 className="text-foreground text-sm font-semibold">
             {t.goals.goalTotalSatoshi}
           </h3>
           <div className="text-foreground font-mono text-lg font-medium tracking-tight sm:text-xl">
             {progressBTC.toFixed(2)}%
           </div>
         </div>
-        <div className="bg-muted/70 border-border h-2.5 overflow-hidden rounded-sm border">
+        <div className="bg-muted h-2.5 overflow-hidden rounded-sm">
           <div
             className="dca-goal-fill h-full rounded-sm"
             style={{
@@ -236,7 +236,7 @@ export const GoalsSection = ({ orders }: GoalsSectionProps) => {
             }}
           />
         </div>
-        <div className="text-muted-foreground mt-1.5 flex items-center justify-between text-[10px]">
+        <div className="text-muted-foreground mt-1.5 flex items-center justify-between text-xs">
           <span>
             <span className="font-mono">{fmtInt(totalSatoshi)}</span>{" "}
             {t.goals.sat}

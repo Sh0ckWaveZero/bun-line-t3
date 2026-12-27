@@ -10,6 +10,12 @@ import {
   isAfter,
   startOfMonth,
 } from "date-fns";
+import type { BillingCycle, SubscriptionWithMembers } from "../types";
+
+const MONTHS_PER_CYCLE: Record<BillingCycle, number> = {
+  MONTHLY: 1,
+  YEARLY: 12,
+};
 
 /**
  * คำนวณวันครบกำหนดจ่ายเงินในเดือนที่กำหนด
@@ -28,6 +34,24 @@ export function getDueDate(billingDay: number, billingMonth: string): Date {
  */
 export function toBillingMonth(date: Date): string {
   return format(date, "yyyy-MM");
+}
+
+/**
+ * ตรวจสอบว่าเดือนนี้ต้องเก็บเงินสมาชิกหรือไม่
+ * รายเดือนเก็บทุกเดือน รายปีเก็บเฉพาะเดือนที่ตรงกับ startDate ของแต่ละปี
+ */
+export function isBillingMonth(
+  billingMonth: string,
+  {
+    billingCycle,
+    startDate,
+  }: Pick<SubscriptionWithMembers, "billingCycle" | "startDate">,
+): boolean {
+  if (billingCycle === "MONTHLY") return true;
+  const startMonth = toBillingMonth(startDate);
+  return (
+    billingMonth >= startMonth && billingMonth.slice(5) === startMonth.slice(5)
+  );
 }
 
 /**
@@ -62,6 +86,20 @@ export function calculateEqualShare(
 ): number {
   if (memberCount <= 0) return totalPrice;
   return Math.ceil((totalPrice / memberCount) * 100) / 100;
+}
+
+/**
+ * รวมค่าใช้จ่ายเฉลี่ยต่อเดือน (รายปีหาร 12) ปัดเศษที่ยอดรวมเป็น 2 ตำแหน่ง
+ */
+export function calculateMonthlyTotal(
+  subscriptions: Pick<SubscriptionWithMembers, "billingCycle" | "totalPrice">[],
+): number {
+  const total = subscriptions.reduce(
+    (sum, { billingCycle, totalPrice }) =>
+      sum + totalPrice / MONTHS_PER_CYCLE[billingCycle],
+    0,
+  );
+  return Math.round(total * 100) / 100;
 }
 
 /**

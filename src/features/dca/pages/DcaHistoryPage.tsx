@@ -11,13 +11,16 @@ import { DcaRecordsTable } from "@/features/dca/components/DcaRecordsTable";
 import { DcaTopbar } from "@/features/dca/components/DcaTopbar";
 import { GoalsSection } from "@/features/dca/components/GoalsSection";
 import { PnlCard } from "@/features/dca/components/PnlCard";
-import { SectionLabel } from "@/features/dca/components/SectionLabel";
 import { StatsGrid } from "@/features/dca/components/StatsGrid";
 import { useDcaAllOrders } from "@/features/dca/hooks/useDcaAllOrders";
 import { useDcaHistoryData } from "@/features/dca/hooks/useDcaHistoryData";
 import { useDcaRealtimeUpdates } from "@/features/dca/hooks/useDcaRealtimeUpdates";
-import { DcaLocaleProvider } from "@/features/dca/lib/dca-locale-context";
+import {
+  DcaLocaleProvider,
+  useDcaLocale,
+} from "@/features/dca/lib/dca-locale-context";
 import { PendingApprovalModal } from "@/components/auth/PendingApprovalModal";
+import { SectionHeading } from "@/components/common/SectionHeading";
 import { SkeletonReveal } from "@/components/ui/skeleton-reveal";
 import { useLineApproval } from "@/lib/auth/hooks/useLineApproval";
 import {
@@ -29,6 +32,7 @@ import {
 } from "@/features/dca/components/DcaLoadingSkeletons";
 
 function DcaHistoryPageContent() {
+  const { t } = useDcaLocale();
   const [page, setPage] = useState(1);
   const [showAddForm, setShowAddForm] = useState(false);
   const [showImportModal, setShowImportModal] = useState(false);
@@ -87,8 +91,8 @@ function DcaHistoryPageContent() {
             </div>
           )}
 
-          {/* Section 01: Overview */}
-          <SectionLabel num="01" />
+          {/* Overview */}
+          <SectionHeading title={t.section.overviewTitle} />
           <div
             id="dca-section-overview"
             className="grid grid-cols-1 gap-4 md:grid-cols-[380px_1fr]"
@@ -112,12 +116,9 @@ function DcaHistoryPageContent() {
             </SkeletonReveal>
           </div>
 
-          {/* Section 02: Metrics & Goals */}
-          <SectionLabel num="02" />
-          <div
-            id="dca-section-metrics-goals"
-            className="border-border bg-card/20 space-y-4 rounded-lg border p-3 sm:p-4"
-          >
+          {/* Metrics & Goals */}
+          <SectionHeading title={t.section.metricsTitle} />
+          <div id="dca-section-metrics-goals" className="space-y-4">
             <SkeletonReveal
               isReady={!isOverviewLoading}
               skeleton={<DcaStatsSkeleton />}
@@ -132,8 +133,8 @@ function DcaHistoryPageContent() {
             </SkeletonReveal>
           </div>
 
-          {/* Section 03: Buy History */}
-          <SectionLabel num="03" />
+          {/* Buy History */}
+          <SectionHeading title={t.section.historyTitle} />
           <div id="dca-section-buy-history">
             <BitkubDcaPanel onImported={handleDataMutated} />
             <SkeletonReveal

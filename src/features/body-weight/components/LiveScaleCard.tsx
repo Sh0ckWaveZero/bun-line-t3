@@ -14,7 +14,7 @@ import type {
 const STATUS_TEXT: Record<LiveStatus, string> = {
   idle: "ขึ้นตาชั่งได้เลย",
   measuring: "กำลังชั่ง…",
-  waitingImpedance: "น้ำหนักนิ่งแล้ว · กำลังวัดสัดส่วนร่างกาย ยืนต่ออีกนิด",
+  waitingImpedance: "น้ำหนักนิ่งแล้ว กำลังวัดสัดส่วนร่างกาย ยืนต่ออีกนิด",
   complete: "ชั่งเสร็จแล้ว",
   steppedOff: "ลงจากตาชั่งแล้ว",
 };
@@ -51,10 +51,10 @@ const getLiveCaption = ({
   if (!latest) return STATUS_TEXT.idle;
   return latest.impedance
     ? "ชั่งเสร็จแล้ว"
-    : "ชั่งล่าสุด (ไม่มีค่า impedance)";
+    : "ชั่งล่าสุด (วัดสัดส่วนร่างกายไม่ได้)";
 };
 
-/** ข้อความใต้ผลล่าสุด เช่น "SAM · −0.03 กก. จาก 21 ต.ค. 69 07:15" */
+/** ข้อความใต้ผลล่าสุด เช่น "SAM −0.03 กก. จาก 21 ต.ค. 69 07:15" */
 const describeLatest = (
   latest: ScaleMeasurementDto,
   measurements: ScaleMeasurementDto[],
@@ -62,10 +62,10 @@ const describeLatest = (
   const name = latest.profileName ?? "ไม่ระบุตัวตน";
   const reference = findReferenceMeasurement(measurements, latest, 0);
   if (!reference || !latest.profileId) {
-    return `${name} · ${bangkokDateTimeFormatter.format(new Date(latest.measuredAt))}`;
+    return `${name} ${bangkokDateTimeFormatter.format(new Date(latest.measuredAt))}`;
   }
   const delta = latest.weightKg - reference.weightKg;
-  return `${name} · ${delta >= 0 ? "+" : "−"}${Math.abs(delta).toFixed(2)} กก. จาก ${bangkokDateTimeFormatter.format(new Date(reference.measuredAt))}`;
+  return `${name} ${delta >= 0 ? "+" : "−"}${Math.abs(delta).toFixed(2)} กก. จาก ${bangkokDateTimeFormatter.format(new Date(reference.measuredAt))}`;
 };
 
 /**
@@ -90,9 +90,7 @@ export function LiveScaleCard({
 
   return (
     <div className="bg-card border-border flex h-full min-h-[200px] flex-col items-center justify-center rounded-lg border p-6 text-center">
-      <p className="text-muted-foreground font-mono text-[11px] font-medium tracking-[0.2em]">
-        ตาชั่ง
-      </p>
+      <h3 className="text-foreground text-sm font-semibold">ตาชั่ง</h3>
       <p
         aria-live="polite"
         className={`mt-4 font-mono text-5xl font-semibold tracking-tight tabular-nums transition-colors ${getWeightToneClass(weightKg, isMeasuring)}`}
@@ -102,22 +100,12 @@ export function LiveScaleCard({
           กก.
         </span>
       </p>
-      <p className="text-muted-foreground mt-3 flex items-center gap-2 text-sm">
-        {isMeasuring && (
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--brand) opacity-60 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-(--brand)" />
-          </span>
-        )}
+      <p className="text-muted-foreground mt-3 text-sm">
         {caption}
       </p>
       {!isLive && latest ? (
         <p className="text-muted-foreground mt-1 text-xs">
           {describeLatest(latest, measurements)}
-        </p>
-      ) : isLive && reading.impedance ? (
-        <p className="text-muted-foreground mt-1 font-mono text-xs">
-          impedance {reading.impedance} Ω
         </p>
       ) : null}
     </div>

@@ -47,7 +47,7 @@ const PlayerStatus = ({
   return (
     <span className="poker-player-card__status text-muted-foreground text-xs">
       {caption && <span>{caption}</span>}
-      {caption && !isOnline && <span aria-hidden="true"> · </span>}
+      {caption && !isOnline && ", "}
       {!isOnline && <span>Offline</span>}
     </span>
   );

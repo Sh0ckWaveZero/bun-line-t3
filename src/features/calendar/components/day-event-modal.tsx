@@ -42,11 +42,8 @@ const TITLES: Record<DayEventType, string> = {
 
 const EDIT_LEAVE_TITLE = "เปลี่ยนวันลา";
 
-const HELP_TEXTS: Record<DayEventType, string> = {
-  leave: "วันลาจะแสดงในปฏิทินหลังจากบันทึกเรียบร้อย",
-  wfh: "วันที่ทำ WFH จะแสดงในปฏิทิน และจะไม่ได้รับการแจ้งเตือนเช็คอินในวันนั้น",
-  onsite:
-    "วันที่ทำ On Site จะแสดงในปฏิทินเพื่อบอกว่าวันนั้นทำงานที่ออฟฟิศ/ไซต์",
+const HELP_TEXTS: Partial<Record<DayEventType, string>> = {
+  wfh: "วันที่ทำ WFH จะไม่ได้รับการแจ้งเตือนเช็คอิน",
   holiday: "วันหยุดจะแสดงในปฏิทินของทุกคน",
 };
 
@@ -342,10 +339,11 @@ export function DayEventModal({
             </Button>
           </div>
 
-          {/* Help Text */}
-          <div className="text-muted-foreground text-xs" role="note">
-            💡 {HELP_TEXTS[eventType]}
-          </div>
+          {HELP_TEXTS[eventType] && (
+            <p className="text-muted-foreground text-xs">
+              {HELP_TEXTS[eventType]}
+            </p>
+          )}
         </form>
       </Card>
     </dialog>

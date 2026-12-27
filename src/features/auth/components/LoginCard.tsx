@@ -1,8 +1,7 @@
 "use client";
 
 // LoginCard — glass bento card adapted from the ThreeUI amber-halftone reference:
-// generous corner radius, gradient border (padding-box/border-box), mono uppercase
-// micro-label header, and masked word-reveal entrance. Supports the Predictive
+// generous corner radius, gradient border (padding-box/border-box), and masked word-reveal entrance. Supports the Predictive
 // Arc dark and light scenes.
 import React from "react";
 import { LineLoginButton } from "@/components/ui/LineLoginButton";
@@ -66,7 +65,7 @@ export function LoginCard({
       className="animate-login-card-enter relative w-full rounded-[1.75rem] p-8 backdrop-blur-xl sm:p-10"
       style={CARD_STYLES[mode]}
     >
-      {/* Header row: brand mark + mono micro-label (reference "Sector" header) */}
+      {/* Header row: brand mark */}
       <header
         id="login-header"
         className="mb-9 flex items-center justify-between gap-4"
@@ -88,12 +87,6 @@ export function LoginCard({
             Bun LINE T3
           </span>
         </div>
-        <span
-          className="font-mono text-[11px] tracking-[0.2em] uppercase"
-          style={{ color: isDark ? "#8f89ad" : "#6d6590" }}
-        >
-          Line Auth
-        </span>
       </header>
 
       <div id="login-content" className="space-y-6">

@@ -126,10 +126,14 @@ export function WeightStatsCards({
   return (
     <div className="bg-card border-border rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-muted-foreground font-mono text-[11px] font-medium tracking-wide">
-          ผลชั่งล่าสุด ·{" "}
-          {bangkokDateTimeFormatter.format(new Date(latest.measuredAt))}
-        </h3>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <h3 className="text-foreground text-sm font-semibold">
+            ผลชั่งล่าสุด
+          </h3>
+          <span className="text-muted-foreground text-xs">
+            {bangkokDateTimeFormatter.format(new Date(latest.measuredAt))}
+          </span>
+        </div>
         <div
           role="group"
           aria-label="เทียบกับ"
@@ -167,15 +171,18 @@ export function WeightStatsCards({
         ))}
       </div>
 
-      <p className="text-muted-foreground mt-3 text-xs">
-        {reference
-          ? `ลูกศรเทียบกับ ${bangkokDateTimeFormatter.format(new Date(reference.measuredAt))} — เขียว = ดีขึ้น, แดง = แย่ลง`
-          : compareDays > 0
-            ? `ยังไม่มีการชั่งที่เก่ากว่า ${compareDays} วันให้เทียบ`
-            : "ยังไม่มีการชั่งครั้งก่อนให้เทียบ"}
-        {!hasBodyComposition &&
-          " · เติมส่วนสูง/วันเกิดในโปรไฟล์เพื่อคำนวณสัดส่วนร่างกาย"}
-      </p>
+      <div className="text-muted-foreground mt-3 space-y-1 text-xs">
+        <p>
+          {reference
+            ? `ลูกศรเทียบกับ ${bangkokDateTimeFormatter.format(new Date(reference.measuredAt))} สีเขียวคือดีขึ้น สีแดงคือแย่ลง`
+            : compareDays > 0
+              ? `ยังไม่มีการชั่งที่เก่ากว่า ${compareDays} วันให้เทียบ`
+              : "ยังไม่มีการชั่งครั้งก่อนให้เทียบ"}
+        </p>
+        {!hasBodyComposition && (
+          <p>เติมส่วนสูง/วันเกิดในโปรไฟล์เพื่อคำนวณสัดส่วนร่างกาย</p>
+        )}
+      </div>
     </div>
   );
 }
