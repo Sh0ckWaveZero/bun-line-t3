@@ -37,7 +37,7 @@ interface MonthlyBarChartProps {
 export function MonthlyBarChart({ data, hideAmounts }: MonthlyBarChartProps) {
   if (data.length === 0) return null;
 
-  const reversed = [...data].reverse();
+  const reversed = data.toReversed();
 
   return (
     <Card className="border-border/70 bg-card/85 dark:bg-card/70 border">

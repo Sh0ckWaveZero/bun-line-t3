@@ -1,4 +1,7 @@
-import { PixelChevronDown, PixelList } from "@/features/planning-poker/components/pixel-icons";
+import {
+  PixelChevronDown,
+  PixelList,
+} from "@/features/planning-poker/components/pixel-icons";
 import { Badge } from "@/components/ui/badge";
 import type { RoundRecord } from "../types";
 
@@ -9,10 +12,14 @@ export const RoundHistory = ({ history }: { history: RoundRecord[] }) => {
   if (history.length === 0) return null;
 
   // รอบล่าสุดอยู่บนสุด
-  const rounds = [...history].reverse();
+  const rounds = history.toReversed();
 
   return (
-    <details id="poker-round-history" open className="group bg-card rounded-lg border shadow-sm">
+    <details
+      id="poker-round-history"
+      open
+      className="group bg-card rounded-lg border shadow-sm"
+    >
       <summary className="focus-visible:ring-ring flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-6 py-4 focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
         <h2 className="flex items-center gap-2 text-base font-semibold">
           <PixelList className="h-4 w-4" aria-hidden="true" />

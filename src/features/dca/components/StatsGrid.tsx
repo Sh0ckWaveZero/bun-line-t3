@@ -34,7 +34,7 @@ function buildCells(
   const currentPrice = summary.currentPrice ?? 0;
   const totalSatoshi = Math.round(summary.totalBTC * 1e8);
 
-  const sorted = [...orders].sort(
+  const sorted = orders.toSorted(
     (a, b) =>
       new Date(a.executedAt).getTime() - new Date(b.executedAt).getTime(),
   );

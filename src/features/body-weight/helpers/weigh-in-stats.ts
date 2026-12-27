@@ -119,7 +119,7 @@ export const buildDailySeries = (
 ): ChartPoint[] => {
   const cutoff = rangeDays === null ? null : now.getTime() - rangeDays * DAY_MS;
   const byDay = new Map<number, number>();
-  for (const m of [...measurements].reverse()) {
+  for (const m of measurements.toReversed()) {
     if (cutoff !== null && new Date(m.measuredAt).getTime() < cutoff) continue;
     const value = read(m);
     if (value === null) continue;
