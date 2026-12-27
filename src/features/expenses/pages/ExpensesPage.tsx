@@ -196,15 +196,10 @@ export function ExpensesPage() {
             }}
           >
             <ExpenseOverviewSection
-              transactions={transactions}
               summary={summary}
               categorySummary={categorySummary}
-              categories={categories}
               txLoading={txLoading}
-              txSaving={txSaving}
               hideAmounts={hideAmounts}
-              createTransaction={createTransaction}
-              refetchTransactions={refetchTx}
               budgets={budgets}
               onManageBudgets={() => setShowBudgetModal(true)}
               showCharts={showCharts}

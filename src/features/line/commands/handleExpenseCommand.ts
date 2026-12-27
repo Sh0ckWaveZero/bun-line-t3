@@ -22,11 +22,6 @@
 
 import { findAccountByLineMessagingApiId } from "@/lib/auth/account-linking";
 import {
-  shouldApplyCoPayment,
-  calculateCoPaymentSplit,
-  formatCoPaymentDetails,
-} from "@/features/expenses/helpers/coPayment";
-import {
   getTransactions,
   getMonthlySummary,
   createTransaction,
@@ -865,49 +860,16 @@ async function handleEdit(
         return;
       }
 
-      const isCoPayTx = shouldApplyCoPayment(
-        latest.type,
-        latest.note,
-        latest.tags?.split(","),
-      );
-      let updateData: {
-        amount: number;
-        note?: string | null;
-        tags?: string | null;
-      };
-      if (isCoPayTx) {
-        const split = calculateCoPaymentSplit(newAmount);
-        const customNoteMatch = (latest.note ?? "").match(/ - (.+)$/);
-        const customNote = customNoteMatch?.[1];
-        const originalTags = (latest.tags ?? "")
-          .split(",")
-          .map((t) => t.trim())
-          .filter((t) => t && t !== "ไทยช่วยไทย" && t !== "60-40");
-        const formatted = formatCoPaymentDetails(
-          newAmount,
-          split.subsidyAmount,
-          customNote,
-          originalTags,
-        );
-        updateData = {
-          amount: split.userAmount,
-          note: formatted.note,
-          tags: formatted.tags.join(","),
-        };
-      } else {
-        updateData = { amount: newAmount };
-      }
-
-      const updated = await updateTransaction(latest.id, userId, updateData);
+      const updated = await updateTransaction(latest.id, userId, {
+        amount: newAmount,
+      });
       const isIncome = updated.type === "INCOME";
       const sign = isIncome ? "+" : "-";
       const lines = [
         "✅ แก้ไขจำนวนเงินสำเร็จ",
         "",
         `${updated.category.icon ?? "📦"} ${updated.category.name}`,
-        isCoPayTx
-          ? `🛍️ ยอดเต็ม ${fmt(newAmount, hide)} บาท → ชำระ ${fmt(updated.amount, hide)} บาท`
-          : `💵 ${sign}${fmt(updated.amount, hide)} บาท`,
+        `💵 ${sign}${fmt(updated.amount, hide)} บาท`,
         `📅 ${updated.transDate}`,
       ];
       await sendMessage(req as Parameters<typeof sendMessage>[0], [
@@ -936,49 +898,16 @@ async function handleEdit(
         return;
       }
 
-      const isCoPayTx = shouldApplyCoPayment(
-        latest.type,
-        latest.note,
-        latest.tags?.split(","),
-      );
-      let updateData: {
-        amount: number;
-        note?: string | null;
-        tags?: string | null;
-      };
-      if (isCoPayTx) {
-        const split = calculateCoPaymentSplit(newAmount);
-        const customNoteMatch = (latest.note ?? "").match(/ - (.+)$/);
-        const customNote = customNoteMatch?.[1];
-        const originalTags = (latest.tags ?? "")
-          .split(",")
-          .map((t) => t.trim())
-          .filter((t) => t && t !== "ไทยช่วยไทย" && t !== "60-40");
-        const formatted = formatCoPaymentDetails(
-          newAmount,
-          split.subsidyAmount,
-          customNote,
-          originalTags,
-        );
-        updateData = {
-          amount: split.userAmount,
-          note: formatted.note,
-          tags: formatted.tags.join(","),
-        };
-      } else {
-        updateData = { amount: newAmount };
-      }
-
-      const updated = await updateTransaction(latest.id, userId, updateData);
+      const updated = await updateTransaction(latest.id, userId, {
+        amount: newAmount,
+      });
       const isIncome = updated.type === "INCOME";
       const sign = isIncome ? "+" : "-";
       const lines = [
         "✅ แก้ไขจำนวนเงินสำเร็จ",
         "",
         `${updated.category.icon ?? "📦"} ${updated.category.name}`,
-        isCoPayTx
-          ? `🛍️ ยอดเต็ม ${fmt(newAmount, hide)} บาท → ชำระ ${fmt(updated.amount, hide)} บาท`
-          : `💵 ${sign}${fmt(updated.amount, hide)} บาท`,
+        `💵 ${sign}${fmt(updated.amount, hide)} บาท`,
         `📅 ${updated.transDate}`,
       ];
       await sendMessage(req as Parameters<typeof sendMessage>[0], [
@@ -1454,35 +1383,13 @@ async function handleAdd(
       return;
     }
 
-    let finalAmount = amount;
-    let finalNote = parsed.note;
-    let finalTags = parsed.tags || [];
-    let isThaiHelpCoPay = false;
-    let subsidyAmount = 0;
-
-    if (shouldApplyCoPayment(type, parsed.note, parsed.tags)) {
-      isThaiHelpCoPay = true;
-      const split = calculateCoPaymentSplit(amount);
-      subsidyAmount = split.subsidyAmount;
-      finalAmount = split.userAmount;
-
-      const formatted = formatCoPaymentDetails(
-        amount,
-        subsidyAmount,
-        parsed.note,
-        parsed.tags || [],
-      );
-      finalNote = formatted.note;
-      finalTags = formatted.tags;
-    }
-
     const tx = await createTransaction({
       userId,
       categoryId: category.id,
       type,
-      amount: finalAmount,
-      note: finalNote,
-      tags: finalTags.length > 0 ? finalTags.join(",") : undefined,
+      amount,
+      note: parsed.note,
+      tags: parsed.tags?.length ? parsed.tags.join(",") : undefined,
       transDate: toTransDate(),
     });
 
@@ -1496,44 +1403,22 @@ async function handleAdd(
       ],
     });
 
-    let bodyContents: object[];
-    let headerTitle: string;
     const headerColor = "#16A34A";
-
-    if (isThaiHelpCoPay) {
-      headerTitle = "✅ บันทึกรายจ่าย (ไทยช่วยไทย 60/40) สำเร็จ";
-      bodyContents = [
-        row(`🍲 หมวดหมู่`, `${category.icon ?? ""} ${category.name}`),
-        row(
-          `🛍️ ยอดสินค้าเต็ม`,
-          `${hide ? MASKED : amount.toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท`,
-        ),
-        row(
-          `🏛️ รัฐร่วมจ่าย (60%)`,
-          `-${hide ? MASKED : subsidyAmount.toLocaleString("th-TH", { minimumFractionDigits: 2 })} บาท`,
-          "#EF4444",
-        ),
-        row(`💵 คุณจ่ายเองจริง (40%)`, `-${fmt(tx.amount, hide)} บาท`, "#EF4444"),
-        { type: "separator", margin: "md" },
-        row(`📅 วันที่`, tx.transDate),
-      ];
-    } else {
-      const isIncome = type === "INCOME";
-      const sign = isIncome ? "+" : "-";
-      const amountColor = isIncome ? "#16A34A" : "#EF4444";
-      headerTitle = `✅ บันทึก${isIncome ? "รายรับ" : "รายจ่าย"}สำเร็จ`;
-      bodyContents = [
-        row(`${category.icon ?? (isIncome ? "💰" : "💸")} หมวดหมู่`, category.name),
-        row(`💵 จำนวน`, `${sign}${fmt(tx.amount, hide)} บาท`, amountColor),
-        { type: "separator", margin: "md" },
-        row(`📅 วันที่`, tx.transDate),
-      ];
-      if (parsed.note) {
-        bodyContents.push(row(`📝 Note`, parsed.note));
-      }
-      if (parsed.tags && parsed.tags.length > 0) {
-        bodyContents.push(row(`🏷️ Tags`, parsed.tags.map((t) => `@${t}`).join(" ")));
-      }
+    const isIncome = type === "INCOME";
+    const sign = isIncome ? "+" : "-";
+    const amountColor = isIncome ? "#16A34A" : "#EF4444";
+    const headerTitle = `✅ บันทึก${isIncome ? "รายรับ" : "รายจ่าย"}สำเร็จ`;
+    const bodyContents: object[] = [
+      row(`${category.icon ?? (isIncome ? "💰" : "💸")} หมวดหมู่`, category.name),
+      row(`💵 จำนวน`, `${sign}${fmt(tx.amount, hide)} บาท`, amountColor),
+      { type: "separator", margin: "md" },
+      row(`📅 วันที่`, tx.transDate),
+    ];
+    if (parsed.note) {
+      bodyContents.push(row(`📝 Note`, parsed.note));
+    }
+    if (parsed.tags && parsed.tags.length > 0) {
+      bodyContents.push(row(`🏷️ Tags`, parsed.tags.map((t) => `@${t}`).join(" ")));
     }
 
     const bubble = {

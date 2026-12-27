@@ -22,7 +22,6 @@ import {
   ChartSkeleton,
   SummaryCardSkeleton,
 } from "@/features/expenses/components/LoadingSkeletons";
-import { ThaiHelpCalculator } from "@/features/expenses/components/ThaiHelpCalculator";
 import type { useExpenseTransactions } from "@/features/expenses/hooks/useExpenseTransactions";
 import type { useMonthlyCharts } from "@/features/expenses/hooks/useMonthlyCharts";
 import type { useBudgets } from "@/features/expenses/hooks/useBudgets";
@@ -172,15 +171,10 @@ export function ExpensesPageHeader({
 }
 
 interface ExpenseOverviewSectionProps {
-  transactions: ExpenseTransactions["transactions"];
   summary: MonthlySummary | undefined;
   categorySummary: ExpenseTransactions["categorySummary"];
-  categories: ExpenseTransactions["categories"];
   txLoading: boolean;
-  txSaving: boolean;
   hideAmounts: boolean;
-  createTransaction: ExpenseTransactions["createTransaction"];
-  refetchTransactions: ExpenseTransactions["refetch"];
   budgets: Budgets["budgets"];
   onManageBudgets: () => void;
   showCharts: boolean;
@@ -189,15 +183,10 @@ interface ExpenseOverviewSectionProps {
 }
 
 export function ExpenseOverviewSection({
-  transactions,
   summary,
   categorySummary,
-  categories,
   txLoading,
-  txSaving,
   hideAmounts,
-  createTransaction,
-  refetchTransactions,
   budgets,
   onManageBudgets,
   showCharts,
@@ -258,15 +247,6 @@ export function ExpenseOverviewSection({
           </>
         )}
       </div>
-
-      <ThaiHelpCalculator
-        categories={categories}
-        transactions={transactions}
-        isSaving={txSaving}
-        isLoading={txLoading}
-        onSave={createTransaction}
-        refetch={refetchTransactions}
-      />
 
       <div id="budget-overview-section" className="mb-6">
         {txLoading ? (
