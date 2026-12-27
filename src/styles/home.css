@@ -1,6 +1,6 @@
 /* ─── Home Page ─ "Void Garden" ────────────────────────────────────────────
    Supports both Light & Dark mode via CSS custom properties
-   Strategy : Light = default · .dark class override · prefers-color-scheme fallback
+   Strategy : Light = default · .dark class override
    Font      : Syne 800
 
    Light mode: soft blue-gray bg (#f0f4fb) · warm amber/rose aurora · dark text
@@ -102,31 +102,6 @@
 
   --hp-login-halo: oklch(0.65 0.22 145 / 0.22);
   --hp-footer: rgba(255, 255, 255, 0.2);
-}
-
-/* ── System preference fallback (no .dark/.light class set) ─────────────── */
-@media (prefers-color-scheme: dark) {
-  .home-page {
-    --hp-aurora-teal: oklch(0.62 0.22 188 / 0.16);
-    --hp-aurora-purple: oklch(0.5 0.3 298 / 0.18);
-    --hp-title-bun: #e8e8ff;
-    --hp-title-t3: oklch(0.78 0.17 207);
-    --hp-title-app: rgba(232, 232, 255, 0.25);
-    --hp-card-bg: rgba(255, 255, 255, 0.042);
-    --hp-card-border: rgba(255, 255, 255, 0.09);
-    --hp-greeting: rgba(232, 232, 255, 0.36);
-    --hp-username: #e8e8ff;
-    --hp-dash-bg: oklch(0.65 0.18 205 / 0.13);
-    --hp-dash-border: oklch(0.65 0.18 205 / 0.26);
-    --hp-dash-color: oklch(0.82 0.13 205);
-    --hp-dash-bg-hover: oklch(0.65 0.18 205 / 0.22);
-    --hp-dash-border-hover: oklch(0.65 0.18 205 / 0.42);
-    --hp-dash-glow: oklch(0.65 0.18 205 / 0.16);
-    --hp-out-border: rgba(255, 255, 255, 0.07);
-    --hp-out-color: rgba(232, 232, 255, 0.34);
-    --hp-login-halo: oklch(0.65 0.22 145 / 0.22);
-    --hp-footer: rgba(255, 255, 255, 0.2);
-  }
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
