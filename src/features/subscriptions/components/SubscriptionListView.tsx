@@ -5,6 +5,7 @@ import {
   AddSubscriptionModal,
   type SubscriptionFormData,
 } from "./AddSubscriptionModal";
+import { calculateMonthlyTotal } from "@/features/subscriptions/helpers";
 import type { SubscriptionWithMembers } from "@/features/subscriptions/types";
 import {
   formatBillingMonthThai,
@@ -104,10 +105,7 @@ export function SubscriptionListView({
   onUpdateSubscription,
   onDeleteSubscription,
 }: SubscriptionListViewProps) {
-  const totalMonthly = subscriptions.reduce(
-    (sum, subscription) => sum + subscription.totalPrice,
-    0,
-  );
+  const totalMonthly = calculateMonthlyTotal(subscriptions);
 
   return (
     <div className="mx-auto min-h-screen max-w-3xl px-4 py-6 pb-24">

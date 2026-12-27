@@ -10,6 +10,12 @@ import {
   isAfter,
   startOfMonth,
 } from "date-fns";
+import type { BillingCycle, SubscriptionWithMembers } from "../types";
+
+const MONTHS_PER_CYCLE: Record<BillingCycle, number> = {
+  MONTHLY: 1,
+  YEARLY: 12,
+};
 
 /**
  * คำนวณวันครบกำหนดจ่ายเงินในเดือนที่กำหนด
@@ -62,6 +68,20 @@ export function calculateEqualShare(
 ): number {
   if (memberCount <= 0) return totalPrice;
   return Math.ceil((totalPrice / memberCount) * 100) / 100;
+}
+
+/**
+ * รวมค่าใช้จ่ายเฉลี่ยต่อเดือน (รายปีหาร 12) ปัดเศษที่ยอดรวมเป็น 2 ตำแหน่ง
+ */
+export function calculateMonthlyTotal(
+  subscriptions: Pick<SubscriptionWithMembers, "billingCycle" | "totalPrice">[],
+): number {
+  const total = subscriptions.reduce(
+    (sum, { billingCycle, totalPrice }) =>
+      sum + totalPrice / MONTHS_PER_CYCLE[billingCycle],
+    0,
+  );
+  return Math.round(total * 100) / 100;
 }
 
 /**
