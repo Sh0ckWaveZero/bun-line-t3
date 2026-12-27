@@ -2,16 +2,23 @@ import { useState } from "react";
 import { Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  parseHolidayFile,
+  type HolidayImportRow,
+} from "@/features/calendar/lib/holiday-import";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 
+const PREVIEW_LIMIT = 10;
+
 interface HolidayImportProps {
-  onImport: (holidays: any[]) => void;
+  onImport: (holidays: HolidayImportRow[]) => void;
   onClose: () => void;
 }
 
 export function HolidayImport({ onImport, onClose }: HolidayImportProps) {
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<any[]>([]);
+  const [holidays, setHolidays] = useState<HolidayImportRow[]>([]);
+  const [skippedCount, setSkippedCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,57 +37,18 @@ export function HolidayImport({ onImport, onClose }: HolidayImportProps) {
 
   const previewFile = async (file: File) => {
     try {
-      const text = await file.text();
-      let data: any[];
-
-      if (file.name.endsWith(".json")) {
-        data = JSON.parse(text);
-      } else if (file.name.endsWith(".csv")) {
-        data = parseCSV(text);
-      } else {
-        throw new Error("รองรับเฉพาะไฟล์ .json และ .csv เท่านั้น");
-      }
-
-      // Validate data structure
-      if (!Array.isArray(data)) {
-        throw new Error("รูปแบบข้อมูลไม่ถูกต้อง");
-      }
-
-      const validData = data.filter(
-        (item) => item.date && item.nameEnglish && item.nameThai && item.year,
-      );
-
-      if (validData.length === 0) {
-        throw new Error("ไม่พบข้อมูลวันหยุดที่ถูกต้องในไฟล์");
-      }
-
-      setPreview(validData.slice(0, 10)); // Show first 10 items
+      const parsed = parseHolidayFile(file.name, await file.text());
+      setHolidays(parsed.holidays);
+      setSkippedCount(parsed.skippedCount);
     } catch (err: any) {
       setError(err.message || "ไม่สามารถอ่านไฟล์ได้");
-      setPreview([]);
+      setHolidays([]);
+      setSkippedCount(0);
     }
-  };
-
-  const parseCSV = (text: string) => {
-    const lines = text.split("\n").filter((line) => line.trim());
-    const headerLine = lines[0];
-    if (!headerLine) {
-      throw new Error("รูปแบบข้อมูลไม่ถูกต้อง");
-    }
-    const headers = headerLine.split(",").map((h) => h.trim());
-
-    return lines.slice(1).map((line) => {
-      const values = line.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
-      const obj: any = {};
-      headers.forEach((header, i) => {
-        obj[header] = values[i];
-      });
-      return obj;
-    });
   };
 
   const handleImport = async () => {
-    if (!file || preview.length === 0) return;
+    if (!file || holidays.length === 0) return;
 
     setLoading(true);
     setError(null);
@@ -92,7 +60,7 @@ export function HolidayImport({ onImport, onClose }: HolidayImportProps) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          holidays: preview,
+          holidays,
           import: true,
         }),
       });
@@ -105,7 +73,7 @@ export function HolidayImport({ onImport, onClose }: HolidayImportProps) {
       const result = await response.json();
 
       if (result.success) {
-        onImport(preview);
+        onImport(holidays);
         onClose();
       } else {
         setError(result.message || "ไม่สามารถนำเข้าข้อมูลได้");
@@ -182,11 +150,18 @@ export function HolidayImport({ onImport, onClose }: HolidayImportProps) {
           )}
 
           {/* Preview */}
-          {preview.length > 0 && (
+          {holidays.length > 0 && (
             <div>
               <h3 className="text-foreground mb-2 font-semibold">
-                ตัวอย่างข้อมูล (แสดง 10 รายการแรก)
+                จะนำเข้าทั้งหมด {holidays.length} รายการ
+                {holidays.length > PREVIEW_LIMIT &&
+                  ` (แสดงตัวอย่าง ${PREVIEW_LIMIT} รายการแรก)`}
               </h3>
+              {skippedCount > 0 && (
+                <p className="text-destructive mb-2 text-sm">
+                  ข้าม {skippedCount} รายการที่ข้อมูลไม่ครบหรือไม่ถูกต้อง
+                </p>
+              )}
               <div className="border-border max-h-64 overflow-auto rounded-lg border">
                 <table className="w-full text-sm">
                   <thead className="bg-muted text-muted-foreground">
@@ -199,7 +174,7 @@ export function HolidayImport({ onImport, onClose }: HolidayImportProps) {
                     </tr>
                   </thead>
                   <tbody className="text-foreground">
-                    {preview.map((item) => (
+                    {holidays.slice(0, PREVIEW_LIMIT).map((item) => (
                       <tr
                         key={`${item.date}-${item.nameThai}-${item.nameEnglish}`}
                         className="border-border border-t"
@@ -231,7 +206,7 @@ export function HolidayImport({ onImport, onClose }: HolidayImportProps) {
             </Button>
             <Button
               onClick={handleImport}
-              disabled={!file || preview.length === 0 || loading}
+              disabled={!file || holidays.length === 0 || loading}
             >
               {loading ? "กำลังนำเข้า..." : "นำเข้า"}
             </Button>

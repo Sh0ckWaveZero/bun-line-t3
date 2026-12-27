@@ -21,6 +21,7 @@ import {
 } from "@/features/calendar/components/day-event-modal";
 import { DayDetailPanel } from "@/features/calendar/components/day-detail-panel";
 import { HolidayImport } from "@/features/calendar/components/holiday-import";
+import type { HolidayImportRow } from "@/features/calendar/lib/holiday-import";
 import {
   buildLeavePrefill,
   type DayEventLeavePrefill,
@@ -30,10 +31,7 @@ import {
   formatDateKey,
 } from "@/features/calendar/lib/calendar-format";
 import { useCalendarMutations } from "@/features/calendar/hooks/useCalendarMutations";
-import {
-  useCalendarData,
-  type CalendarHoliday as Holiday,
-} from "@/features/calendar/hooks/useCalendarData";
+import { useCalendarData } from "@/features/calendar/hooks/useCalendarData";
 
 export function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -112,7 +110,7 @@ export function CalendarPage() {
     handleDayEventSubmit,
   } = useCalendarMutations(getYear(currentDate));
 
-  const handleImport = async (importedHolidays: Holiday[]) => {
+  const handleImport = async (importedHolidays: HolidayImportRow[]) => {
     if (importedHolidays.length > 0) {
       await refreshCalendarData();
     }
