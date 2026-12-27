@@ -116,37 +116,28 @@ const getCurrencyLogo = async (currencyName: string): Promise<string> => {
     }
 
     // SSRF Protection: Fetch with strict controls
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const response = await fetch(imageUrl, {
+      signal: AbortSignal.timeout(5000),
+      method: "GET",
+      headers: {
+        "User-Agent": "CryptoApp/1.0",
+        Accept: "image/webp,image/*,*/*;q=0.8",
+      },
+      redirect: "error", // Prevent redirect-based SSRF
+      referrerPolicy: "no-referrer",
+    });
 
-    try {
-      const response = await fetch(imageUrl, {
-        signal: controller.signal,
-        method: "GET",
-        headers: {
-          "User-Agent": "CryptoApp/1.0",
-          Accept: "image/webp,image/*,*/*;q=0.8",
-        },
-        redirect: "error", // Prevent redirect-based SSRF
-        referrerPolicy: "no-referrer",
-      });
-
-      clearTimeout(timeoutId);
-
-      // SSRF Protection: Strict response validation
-      if (
-        response.ok &&
-        response.status === 200 &&
-        response.headers.get("content-type")?.startsWith("image/") &&
-        response.url === imageUrl // Ensure no redirects occurred
-      ) {
-        return response.url;
-      }
-
-      return FALLBACK_ICON_URL;
-    } finally {
-      clearTimeout(timeoutId);
+    // SSRF Protection: Strict response validation
+    if (
+      response.ok &&
+      response.status === 200 &&
+      response.headers.get("content-type")?.startsWith("image/") &&
+      response.url === imageUrl // Ensure no redirects occurred
+    ) {
+      return response.url;
     }
+
+    return FALLBACK_ICON_URL;
   } catch (error) {
     // SSRF Protection: Sanitize error logging
     const safeCurrencyName =

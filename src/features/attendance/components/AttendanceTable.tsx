@@ -71,7 +71,7 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
   records,
   onEditRecord,
 }) => {
-  const sortedRecords = [...records].sort(
+  const sortedRecords = records.toSorted(
     (a, b) => new Date(b.workDate).getTime() - new Date(a.workDate).getTime(),
   );
 

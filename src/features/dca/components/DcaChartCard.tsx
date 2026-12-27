@@ -203,7 +203,7 @@ export const DcaChartCard = ({ orders, currentPrice }: DcaChartCardProps) => {
 
   const allPoints = useMemo<EnrichedPoint[]>(() => {
     if (!currentPrice || orders.length === 0) return [];
-    const sorted = [...orders].sort(
+    const sorted = orders.toSorted(
       (left, right) =>
         new Date(left.executedAt).getTime() -
         new Date(right.executedAt).getTime(),

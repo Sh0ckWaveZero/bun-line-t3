@@ -362,6 +362,7 @@ export function DayDetailPanel({
     isOpen: true,
     onClose,
     onCancel: requestClose,
+    onBackdropClick: requestClose,
   });
 
   return (
@@ -379,9 +380,6 @@ export function DayDetailPanel({
         height: "100%",
       }}
       aria-label={`รายละเอียดวันที่ ${fullDate}`}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) requestClose();
-      }}
     >
       <div
         id={`day-detail-panel-${dateStr}`}

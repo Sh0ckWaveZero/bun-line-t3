@@ -24,12 +24,11 @@ export const MobileModal: React.FC<MobileModalProps> = ({
   // 🎯 showModal ให้ focus trap + inert พื้นหลัง + Esc จาก browser เอง
   // (แทน keydown listener + body lock ยึดจอทั้งบล็อกแบบเดิม — scroll ของหน้าหลัง
   // ถูกกั้นด้วยกฎ overscroll-behavior ของ dialog:modal ใน input.css แทน)
-  const dialogRef = useModalDialog({ isOpen, onClose });
-
-  // คลิกนอกการ์ด (พื้นที่ว่างของ overlay) = ปิด — เทียบเท่าปุ่มคลุมจอโปร่งใสเดิม
-  const handleBackdropClick = (event: React.MouseEvent<HTMLDialogElement>) => {
-    if (event.target === event.currentTarget) onClose();
-  };
+  const dialogRef = useModalDialog({
+    isOpen,
+    onClose,
+    onBackdropClick: onClose,
+  });
 
   // 🔐 SECURITY: ไม่แสดง modal หากไม่เปิดหรือยังไม่พร้อม
   if (!isOpen || !canUsePortal || !portalRoot) return null;
@@ -40,7 +39,6 @@ export const MobileModal: React.FC<MobileModalProps> = ({
       className="mobile-modal-overlay"
       aria-labelledby="modal-title"
       aria-describedby="modal-description"
-      onClick={handleBackdropClick}
       style={{
         backgroundColor: "rgba(0, 0, 0, 0.6)", // Darker overlay
         /* ✅ UA ของ <dialog> บังคับ width/height: fit-content — ต้องบังคับเต็มจอ

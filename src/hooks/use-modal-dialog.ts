@@ -14,6 +14,12 @@ export interface UseModalDialogOptions {
    * exit animation ก่อนปิดจริง
    */
   onCancel?: () => void;
+  /**
+   * เรียกเมื่อคลิกโดนตัว <dialog> เอง ไม่ใช่เนื้อหาข้างใน — dialog ต้องไม่มี padding
+   * รอบการ์ด หรือเป็น overlay เต็มจอ (closedby="any" ใช้กับ overlay เต็มจอไม่ได้
+   * เพราะไม่มีพื้นที่ "นอก dialog" ให้คลิก และ Safari ยังไม่รองรับ)
+   */
+  onBackdropClick?: () => void;
   /** บล็อกการปิดด้วย Esc ทั้งหมด — สำหรับ modal ที่บังคับให้ผู้ใช้เดินตาม flow */
   blockEscape?: boolean;
 }
@@ -35,6 +41,7 @@ export function useModalDialog({
   isOpen,
   onClose,
   onCancel,
+  onBackdropClick,
   blockEscape = false,
 }: UseModalDialogOptions) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -50,6 +57,10 @@ export function useModalDialog({
     }
   });
 
+  const handleClick = useEffectEvent((event: MouseEvent) => {
+    if (event.target === event.currentTarget) onBackdropClick?.();
+  });
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !isOpen) return;
@@ -60,12 +71,14 @@ export function useModalDialog({
     // (exit animation) ต้อง preventDefault เพื่อไม่ให้ปิดทันที
     dialog.addEventListener("cancel", interceptCancel);
     dialog.addEventListener("close", handleNativeClose);
+    dialog.addEventListener("click", handleClick);
 
     return () => {
       dialog.removeEventListener("cancel", interceptCancel);
       dialog.removeEventListener("close", handleNativeClose);
+      dialog.removeEventListener("click", handleClick);
     };
-    // handler ทั้งคู่ผ่าน useEffectEvent (อ่าน blockEscape/onCancel/onClose ล่าสุด
+    // handler ทั้งหมดผ่าน useEffectEvent (อ่าน callback และ blockEscape ล่าสุด
     // ตอนยิงเอง) — deps เหลือแค่ isOpen กัน listener หลุดทุก render
   }, [isOpen]);
 

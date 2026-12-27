@@ -24,21 +24,8 @@ interface SaveProfileCallbacks {
 
 const REQUEST_TIMEOUT_MS = 8000;
 
-const fetchWithTimeout = async (input: string, init: RequestInit = {}) => {
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(
-    () => controller.abort(),
-    REQUEST_TIMEOUT_MS,
-  );
-  try {
-    return await fetch(input, {
-      ...init,
-      signal: controller.signal,
-    });
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
-};
+const fetchWithTimeout = (input: string, init: RequestInit = {}) =>
+  fetch(input, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 
 export function useBodyWeight() {
   const queryClient = useQueryClient();

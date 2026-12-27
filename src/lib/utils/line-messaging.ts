@@ -223,6 +223,7 @@ export async function uploadImageToTemporaryHost(
   } catch (error) {
     throw new Error(
       `Failed to upload image: ${error instanceof Error ? error.message : "Unknown error"}`,
+      { cause: error },
     );
   }
 }
