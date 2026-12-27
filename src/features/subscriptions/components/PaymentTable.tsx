@@ -58,16 +58,13 @@ export const PaymentTable = ({
     .filter((p) => p.status === "PAID")
     .reduce((s, p) => s + p.amount, 0);
   const pendingCount = payments.filter((p) => p.status === "PENDING").length;
-  const isFullyPaid =
-    payments.length > 0 && pendingCount === 0 && paidAmount >= totalAmount;
-
   return (
     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
       {/* header */}
       <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700">
         <div>
           <h3 className="font-semibold text-gray-900 dark:text-white">
-            การจ่ายเงิน — {formatBillingMonthThai(billingMonth)}
+            การจ่ายเงินเดือน {formatBillingMonthThai(billingMonth)}
           </h3>
           {summary && (
             <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
@@ -82,15 +79,11 @@ export const PaymentTable = ({
             </p>
           )}
         </div>
-        {isFullyPaid ? (
-          <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700 dark:bg-green-900/30 dark:text-green-400">
-            ✓ จ่ายครบแล้ว
-          </span>
-        ) : pendingCount > 0 ? (
-          <span className="rounded-full bg-yellow-100 px-2.5 py-1 text-xs font-medium text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
+        {pendingCount > 0 && (
+          <span className="rounded-full bg-yellow-100 px-2.5 py-1 text-xs font-medium text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400">
             รอ {pendingCount} รายการ
           </span>
-        ) : null}
+        )}
       </div>
 
       {/* table */}
@@ -145,7 +138,7 @@ export const PaymentTable = ({
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2.5">
                       <div
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-indigo-400 to-purple-500 text-xs font-semibold text-white"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white"
                         aria-hidden="true"
                       >
                         {(member?.name ?? "?").charAt(0).toUpperCase()}
@@ -209,7 +202,7 @@ export const PaymentTable = ({
                             onClick={() => onMarkPaid?.(payment.id)}
                             className="rounded-lg bg-green-50 px-2.5 py-1.5 text-xs font-medium text-green-700 transition-colors hover:bg-green-100 dark:bg-green-900/20 dark:text-green-400 dark:hover:bg-green-900/40"
                           >
-                            ✓ จ่ายแล้ว
+                            ทำเครื่องหมายว่าจ่ายแล้ว
                           </button>
                           <button
                             type="button"

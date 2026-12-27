@@ -8,13 +8,10 @@ import {
   ArrowRight,
   BarChart3,
   Bitcoin,
-  Briefcase,
   Calendar,
   FileText,
-  HeartPulse,
   MessageSquare,
   Scale,
-  Shield,
   Wallet,
   Wrench,
 } from "lucide-react";
@@ -29,7 +26,6 @@ interface ActionItem {
   colorClass: string;
   bgClass: string;
   hoverClass: string;
-  badge?: React.ReactNode;
 }
 
 const getDisplayIdentity = (user?: {
@@ -125,50 +121,22 @@ const actions: ActionItem[] = [
 
 const adminAction: ActionItem = {
   id: "line-approval",
-  title: "LINE Approval",
-  description: "จัดการคำขอใช้งาน LINE Messaging API",
+  title: "คำขอใช้งาน LINE",
+  description: "อนุมัติหรือปฏิเสธคำขอของผู้ใช้",
   icon: <MessageSquare className="h-5 w-5" />,
   href: "/line-approval",
   category: "admin",
   colorClass: "text-destructive",
   bgClass: "bg-destructive/10",
   hoverClass: "hover:bg-destructive/20",
-  badge: (
-    <span className="bg-destructive/10 text-destructive ml-2 rounded-full px-2 py-0.5 text-xs font-semibold">
-      Admin
-    </span>
-  ),
 };
 
-const categoryMeta: Record<
-  string,
-  { title: string; description: string; icon: React.ReactNode }
-> = {
-  finance: {
-    title: "การเงิน",
-    description: "รายรับรายจ่ายและการลงทุน",
-    icon: <Wallet className="h-4 w-4" />,
-  },
-  work: {
-    title: "งาน",
-    description: "เวลาเข้างานและวันลา",
-    icon: <Briefcase className="h-4 w-4" />,
-  },
-  health: {
-    title: "สุขภาพ",
-    description: "น้ำหนักและสัดส่วนร่างกาย",
-    icon: <HeartPulse className="h-4 w-4" />,
-  },
-  tools: {
-    title: "เครื่องมือ",
-    description: "คำสั่งและเครื่องมือช่วยงาน",
-    icon: <Wrench className="h-4 w-4" />,
-  },
-  admin: {
-    title: "จัดการระบบ",
-    description: "สิทธิ์และคำขอใช้งาน",
-    icon: <Shield className="h-4 w-4" />,
-  },
+const categoryTitles: Record<string, string> = {
+  finance: "การเงิน",
+  work: "งาน",
+  health: "สุขภาพ",
+  tools: "เครื่องมือ",
+  admin: "จัดการระบบ",
 };
 
 const categoryOrder = ["work", "finance", "health", "tools", "admin"];
@@ -215,7 +183,6 @@ export function DashboardPage() {
 
         <div className="space-y-10">
           {activeCategories.map((categoryId, categoryIndex) => {
-            const meta = categoryMeta[categoryId]!;
             const categoryActions = allActions.filter(
               (a) => a.category === categoryId,
             );
@@ -226,19 +193,9 @@ export function DashboardPage() {
                 key={categoryId}
                 className={`animate-section-enter stagger-${Math.min(categoryIndex + 1, 4)}`}
               >
-                <div className="mb-4 flex items-center gap-2.5">
-                  <div className="bg-muted text-muted-foreground flex h-8 w-8 items-center justify-center rounded-md">
-                    {meta.icon}
-                  </div>
-                  <div>
-                    <h2 className="text-base leading-tight font-semibold">
-                      {meta.title}
-                    </h2>
-                    <p className="text-muted-foreground text-xs">
-                      {meta.description}
-                    </p>
-                  </div>
-                </div>
+                <h2 className="mb-4 text-lg font-semibold">
+                  {categoryTitles[categoryId]}
+                </h2>
 
                 <div
                   className={
@@ -259,17 +216,14 @@ export function DashboardPage() {
                         <div className={action.colorClass}>{action.icon}</div>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold">
-                            {action.title}
-                          </span>
-                          {"badge" in action && action.badge}
-                        </div>
+                        <span className="text-sm font-semibold">
+                          {action.title}
+                        </span>
                         <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
                           {action.description}
                         </p>
                       </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 translate-x-0 opacity-0 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:translate-x-0.5 group-hover:opacity-100" />
+                      <ArrowRight className="text-muted-foreground h-4 w-4 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.25,1,0.5,1)] group-hover:translate-x-0.5" />
                     </Link>
                   ))}
                 </div>

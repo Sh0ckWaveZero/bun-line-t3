@@ -44,15 +44,8 @@ export function MobileCalendarHeader({
             aria-live="polite"
             aria-atomic="true"
           >
-            {format(currentDate, "MMMM yyyy", { locale: th })}
+            {format(currentDate, "MMMM", { locale: th })} {buddhistYear}
           </h1>
-          <p
-            id="mobile-calendar-buddhist-year"
-            className="text-muted-foreground mt-0.5 text-xs font-medium"
-            aria-live="polite"
-          >
-            พ.ศ. {buddhistYear}
-          </p>
         </div>
 
         <Button

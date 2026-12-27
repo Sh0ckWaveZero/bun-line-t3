@@ -62,7 +62,7 @@ export const ServiceIconPicker = ({
       <div className="max-h-72 space-y-4 overflow-y-auto pr-1">
         {filteredCategories.map(({ key, label, services }) => (
           <div key={key}>
-            <p className="mb-2 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400">
+            <p className="mb-2 text-xs font-medium text-gray-500 dark:text-gray-400">
               {label}
             </p>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">

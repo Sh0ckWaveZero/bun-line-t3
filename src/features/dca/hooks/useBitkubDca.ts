@@ -235,7 +235,7 @@ export function useBitkubDca(onImported: () => void, enabled = true) {
       if (legacyConflictCount > 0) {
         feedback.push(`พบ ${legacyConflictCount} รายการที่อาจซ้ำ โปรดตรวจสอบ`);
       }
-      const description = feedback.join(" · ") || "ไม่มีรายการที่นำเข้าได้";
+      const description = feedback.join(", ") || "ไม่มีรายการที่นำเข้าได้";
       showToast({
         title:
           legacyConflictCount > 0

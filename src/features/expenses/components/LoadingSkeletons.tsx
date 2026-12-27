@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export function SummaryCardSkeleton() {
   return (
-    <div className="border-border/30 bg-card dark:bg-card/80 rounded-xl border px-5 py-4 shadow-sm">
+    <div className="border-border/30 bg-card dark:bg-card/80 rounded-xl border px-5 py-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="bg-muted h-4 w-12 animate-pulse rounded" />
         <div className="bg-muted h-7 w-7 animate-pulse rounded-full" />
@@ -19,19 +19,11 @@ export function BudgetOverviewSkeleton() {
         <div className="flex items-center gap-2">
           <div className="bg-muted h-6 w-32 animate-pulse rounded" />
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="bg-muted/50 h-10 animate-pulse rounded-md"
-            />
-          ))}
-        </div>
         <div className="space-y-2.5 pt-2">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-muted/30 h-20 animate-pulse rounded-lg"
+              className="bg-muted/30 h-16 animate-pulse rounded-lg"
             />
           ))}
         </div>

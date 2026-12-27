@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { RefreshCw, Weight } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { ListenerSourceSelect } from "@/features/body-weight/components/ListenerSourceSelect";
 import { LiveScaleCard } from "@/features/body-weight/components/LiveScaleCard";
 import { ProfileEditor } from "@/features/body-weight/components/ProfileEditor";
 import { WeighInOverlay } from "@/features/body-weight/components/WeighInOverlay";
 import { ProfileSwitcher } from "@/features/body-weight/components/ProfileSwitcher";
-import { SectionLabel } from "@/features/body-weight/components/SectionLabel";
+import { SectionHeading } from "@/components/common/SectionHeading";
 import {
   WeightChartSkeleton,
   WeightProfileSkeleton,
@@ -102,19 +102,9 @@ function BodyWeightPageContent() {
       <div className="container mx-auto px-4 py-6 sm:py-8">
         {/* Topbar */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="bg-card border-border flex h-10 w-10 items-center justify-center rounded-lg border">
-              <Weight className="text-foreground h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-foreground text-lg font-semibold tracking-tight">
-                บันทึกน้ำหนัก
-              </h1>
-              <p className="text-muted-foreground font-mono text-[11px]">
-                Mi Body Composition Scale 2 → BLE listener → webhook
-              </p>
-            </div>
-          </div>
+          <h1 className="text-foreground text-lg font-semibold">
+            บันทึกน้ำหนัก
+          </h1>
           <button
             type="button"
             onClick={() => void refetch()}
@@ -146,12 +136,8 @@ function BodyWeightPageContent() {
           </div>
         )}
 
-        {/* Section 01: Overview */}
-        <SectionLabel
-          num="01"
-          title="ภาพรวม"
-          hint="ผลชั่งล่าสุด + กราฟน้ำหนัก/ไขมัน"
-        />
+        {/* Overview */}
+        <SectionHeading title="ภาพรวม" />
         <div id="body-weight-section-overview" className="space-y-4">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <LiveScaleCard reading={reading} measurements={measurements} />
@@ -178,12 +164,8 @@ function BodyWeightPageContent() {
           </SkeletonReveal>
         </div>
 
-        {/* Section 02: History */}
-        <SectionLabel
-          num="02"
-          title="ประวัติการชั่ง"
-          hint="แก้เจ้าของหรือลบได้ในแต่ละแถว"
-        />
+        {/* History */}
+        <SectionHeading title="ประวัติการชั่ง" />
         <div id="body-weight-section-history">
           <SkeletonReveal
             isReady={!isLoading}
@@ -201,12 +183,8 @@ function BodyWeightPageContent() {
           </SkeletonReveal>
         </div>
 
-        {/* Section 03: Profiles */}
-        <SectionLabel
-          num="03"
-          title="โปรไฟล์"
-          hint="เติมส่วนสูง/วันเกิดเพื่อคำนวณสัดส่วนร่างกาย"
-        />
+        {/* Profiles */}
+        <SectionHeading title="โปรไฟล์" />
         <div id="body-weight-section-profiles">
           <SkeletonReveal
             isReady={!isLoading}

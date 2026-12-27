@@ -65,9 +65,6 @@ interface ProfileRowDraft {
   ownerId: string;
 }
 
-const getProfileBadgeLabel = (profile: ScaleProfileDto): string =>
-  profile.id === "" ? "ใหม่" : profile.upstreamName ? "AUTO" : "MANUAL";
-
 const getProfileMatchHint = (profile: ScaleProfileDto): string =>
   profile.id === ""
     ? "บันทึกเพื่อเริ่มใช้งาน"
@@ -132,9 +129,7 @@ const ProfileGenderToggle = ({
   onChange: (male: boolean) => void;
 }) => (
   <div className="space-y-1">
-    <span className="text-muted-foreground block font-mono text-[10px]">
-      เพศ
-    </span>
+    <span className="text-muted-foreground block text-xs">เพศ</span>
     <div
       role="group"
       aria-label="เพศ"
@@ -149,7 +144,7 @@ const ProfileGenderToggle = ({
           type="button"
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className={`flex-1 cursor-pointer px-2 py-1.5 font-mono text-xs transition-colors ${
+          className={`flex-1 cursor-pointer px-2 py-1.5 text-xs transition-colors ${
             value === option.value
               ? "bg-foreground text-background"
               : "text-foreground hover:bg-border/50"
@@ -179,7 +174,7 @@ const ProfileOwnerSelect = ({
   <div className="space-y-1">
     <label
       htmlFor={`owner-${profileId || "new"}`}
-      className="text-muted-foreground block font-mono text-[10px]"
+      className="text-muted-foreground block text-xs"
     >
       เจ้าของ (LINE)
     </label>
@@ -279,9 +274,6 @@ const ProfileRow = ({
     <div className="border-border space-y-3 border-b p-4 last:border-b-0">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="bg-foreground text-background rounded-sm px-1.5 py-0.5 font-mono text-[10px]">
-            {getProfileBadgeLabel(profile)}
-          </span>
           <input
             aria-label="ชื่อโปรไฟล์"
             value={name}
@@ -295,7 +287,7 @@ const ProfileRow = ({
           onClick={handleSave}
           disabled={isSaving || !isDirty || name.trim() === ""}
           aria-label={`บันทึกโปรไฟล์${name.trim() ? ` ${name.trim()}` : "ใหม่"}`}
-          className="border-border bg-card text-foreground hover:bg-muted flex min-h-8 cursor-pointer items-center gap-1.5 rounded border px-2.5 py-1.5 font-mono text-xs transition-colors disabled:cursor-default disabled:opacity-40"
+          className="border-border bg-card text-foreground hover:bg-muted flex min-h-8 cursor-pointer items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs transition-colors disabled:cursor-default disabled:opacity-40"
         >
           <Save className="h-3 w-3" aria-hidden="true" />
           <span className="hidden sm:inline">บันทึก</span>
@@ -303,7 +295,7 @@ const ProfileRow = ({
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <label className="space-y-1">
-          <span className="text-muted-foreground block font-mono text-[10px]">
+          <span className="text-muted-foreground block text-xs">
             ส่วนสูง (ซม.)
           </span>
           <input
@@ -316,9 +308,7 @@ const ProfileRow = ({
           />
         </label>
         <label className="space-y-1">
-          <span className="text-muted-foreground block font-mono text-[10px]">
-            วันเกิด
-          </span>
+          <span className="text-muted-foreground block text-xs">วันเกิด</span>
           <input
             aria-label="วันเกิด"
             type="date"
@@ -328,7 +318,7 @@ const ProfileRow = ({
           />
         </label>
         <label className="space-y-1">
-          <span className="text-muted-foreground block font-mono text-[10px]">
+          <span className="text-muted-foreground block text-xs">
             น้ำหนักอ้างอิง (กก.)
           </span>
           <input
@@ -351,10 +341,8 @@ const ProfileRow = ({
           />
         )}
         <div className="space-y-1">
-          <span className="text-muted-foreground block font-mono text-[10px]">
-            จับคู่
-          </span>
-          <p className="text-muted-foreground py-1.5 font-mono text-[11px]">
+          <span className="text-muted-foreground block text-xs">จับคู่</span>
+          <p className="text-muted-foreground py-1.5 text-xs">
             {getProfileMatchHint(profile)}
           </p>
         </div>
@@ -375,14 +363,14 @@ export function ProfileEditor({
   return (
     <div className="bg-card border-border rounded-lg border">
       <div className="flex items-center justify-between gap-2 p-4 pb-0">
-        <p className="text-muted-foreground font-mono text-[11px]">
+        <p className="text-muted-foreground text-xs">
           ระบบเดาเจ้าของจากน้ำหนักล่าสุด/น้ำหนักอ้างอิง (ผิดพลาดแก้ได้ในประวัติ)
         </p>
         <button
           type="button"
           onClick={() => setDraftCount((count) => count + 1)}
           aria-label="เพิ่มโปรไฟล์"
-          className="border-border bg-card text-foreground hover:bg-muted flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded border px-2.5 py-1.5 font-mono text-xs transition-colors"
+          className="border-border bg-card text-foreground hover:bg-muted flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded border px-2.5 py-1.5 text-xs transition-colors"
         >
           <Plus className="h-3 w-3" aria-hidden="true" />
           <span className="hidden sm:inline">เพิ่มโปรไฟล์</span>
@@ -390,7 +378,7 @@ export function ProfileEditor({
       </div>
       {profiles.length === 0 && draftCount === 0 ? (
         <p className="text-muted-foreground p-6 pt-4 text-center text-sm">
-          ยังไม่มีโปรไฟล์ — กด “เพิ่มโปรไฟล์” เพื่อเริ่มบันทึก
+          เพิ่มโปรไฟล์เพื่อแยกประวัติน้ำหนักของแต่ละคน
         </p>
       ) : (
         <>

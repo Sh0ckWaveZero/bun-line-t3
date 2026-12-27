@@ -9,10 +9,7 @@ const chartBarHeights = [
 export function DcaPnlSkeleton() {
   return (
     <div className="bg-card border-border flex h-full min-h-[270px] flex-col gap-4 rounded-lg border p-5 sm:min-h-[410px]">
-      <div className="flex items-center justify-between">
-        <Bar className="h-3 w-28" />
-        <Bar className="h-3 w-16" />
-      </div>
+      <Bar className="h-3 w-28" />
       <div className="space-y-2">
         <Bar className="h-10 w-40" />
         <Bar className="h-4 w-28" />
@@ -71,10 +68,10 @@ export function DcaChartSkeleton() {
 export function DcaStatsSkeleton() {
   return (
     <div
-      className="dca-stats-grid border-border grid grid-cols-2 overflow-hidden rounded-lg border sm:grid-cols-3 lg:grid-cols-5"
+      className="dca-stats-grid border-border grid grid-cols-2 overflow-hidden rounded-lg border lg:grid-cols-4"
       aria-hidden="true"
     >
-      {Array.from({ length: 10 }, (_, index) => (
+      {Array.from({ length: 8 }, (_, index) => (
         <div
           key={index}
           className="bg-card flex min-h-[86px] flex-col justify-center gap-2 p-3 sm:p-4"
@@ -97,7 +94,7 @@ export function DcaGoalsSkeleton() {
       {[0, 1].map((item) => (
         <div
           key={item}
-          className="bg-card border-border/80 flex min-h-[108px] flex-col justify-between rounded-lg border p-4 shadow-sm sm:p-5"
+          className="bg-card border-border/80 flex min-h-[108px] flex-col justify-between rounded-lg border p-4 sm:p-5"
         >
           <div className="flex items-center justify-between gap-3">
             <Bar className="h-3 w-36 max-w-full" />
@@ -121,10 +118,7 @@ export function DcaRecordsSkeleton() {
       aria-hidden="true"
     >
       <div className="border-border flex h-12 items-center justify-between border-b px-3 sm:px-4">
-        <div className="flex items-center gap-3">
-          <Bar className="h-7 w-40 sm:w-52" />
-          <Bar className="h-3 w-20" />
-        </div>
+        <Bar className="h-7 w-40 sm:w-52" />
         <Bar className="h-7 w-12" />
       </div>
       <div className="divide-border divide-y sm:hidden">

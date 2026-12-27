@@ -73,7 +73,7 @@ export default function Header() {
             <Link
               id="header-logo"
               to="/"
-              className="text-foreground hover:text-primary mr-6 text-xl font-bold drop-shadow-sm transition-colors"
+              className="text-foreground hover:text-primary mr-6 text-xl font-bold transition-colors"
               aria-label="Bun LINE T3 - กลับหน้าแรก"
             >
               Bun <span className="text-[#07b53b]">LINE</span>{" "}

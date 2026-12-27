@@ -7,29 +7,17 @@ import {
 } from "./AddSubscriptionModal";
 import { calculateMonthlyTotal } from "@/features/subscriptions/helpers";
 import type { SubscriptionWithMembers } from "@/features/subscriptions/types";
-import {
-  formatBillingMonthThai,
-  getCurrentMonthLabel,
-} from "@/features/subscriptions/helpers";
 import { Plus, RefreshCw } from "lucide-react";
 
 /** การ์ดสรุปค่าใช้จ่ายรวมต่อเดือน */
-const MonthlyTotalCard = ({
-  count,
-  totalMonthly,
-}: {
-  count: number;
-  totalMonthly: number;
-}) => (
-  <div className="mb-6 rounded-2xl bg-linear-to-r from-indigo-500 to-purple-600 p-5 text-white shadow-md">
-    <p className="text-sm font-medium opacity-80">ค่าใช้จ่ายรวม / เดือน</p>
+const MonthlyTotalCard = ({ totalMonthly }: { totalMonthly: number }) => (
+  <div className="border-border bg-card text-card-foreground mb-6 rounded-2xl border p-5">
+    <p className="text-muted-foreground text-sm font-medium">
+      ค่าใช้จ่ายรวม / เดือน
+    </p>
     <p className="mt-1 text-3xl font-bold">
       {totalMonthly.toLocaleString("th-TH")}
-      <span className="ml-1 text-lg font-normal opacity-80">฿</span>
-    </p>
-    <p className="mt-1 text-xs opacity-70">
-      {count} subscription{count > 1 ? "s" : ""} ·{" "}
-      {formatBillingMonthThai(getCurrentMonthLabel())}
+      <span className="text-muted-foreground ml-1 text-lg font-normal">฿</span>
     </p>
   </div>
 );
@@ -43,7 +31,6 @@ const EmptySubscriptionState = ({
   onOpenAddSub: () => void;
 }) => (
   <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 py-20 text-center dark:border-gray-700">
-    <span className="mb-4 text-5xl">📦</span>
     <p className="text-base font-semibold text-gray-700 dark:text-gray-300">
       {isAdmin
         ? "ยังไม่มี Subscription"
@@ -51,7 +38,7 @@ const EmptySubscriptionState = ({
     </p>
     <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
       {isAdmin
-        ? 'กดปุ่ม "เพิ่มใหม่" เพื่อเริ่มต้น'
+        ? "แบ่งค่าบริการกับสมาชิกและติดตามว่าใครจ่ายแล้ว"
         : "ติดต่อผู้ดูแลระบบเพื่อเพิ่มเป็นสมาชิก"}
     </p>
     {isAdmin && (
@@ -110,33 +97,23 @@ export function SubscriptionListView({
   return (
     <div className="mx-auto min-h-screen max-w-3xl px-4 py-6 pb-24">
       <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            📦 Subscriptions
-          </h1>
-          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
-            {isAdmin
-              ? "จัดการ subscriptions และติดตามการจ่ายเงิน"
-              : "ติดตามสถานะการจ่ายเงินของคุณ"}
-          </p>
-        </div>
-        {isAdmin && (
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+          Subscriptions
+        </h1>
+        {isAdmin && subscriptions.length > 0 && (
           <button
             type="button"
             onClick={onOpenAddSub}
-            className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 dark:bg-indigo-500"
+            className="flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500"
           >
             <Plus className="h-4 w-4" />
-            เพิ่มใหม่
+            เพิ่ม Subscription
           </button>
         )}
       </div>
 
       {subscriptions.length > 0 && (
-        <MonthlyTotalCard
-          count={subscriptions.length}
-          totalMonthly={totalMonthly}
-        />
+        <MonthlyTotalCard totalMonthly={totalMonthly} />
       )}
 
       {isLoading ? (
@@ -163,7 +140,7 @@ export function SubscriptionListView({
           <button
             type="button"
             onClick={onRefresh}
-            className="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700"
+            className="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700"
           >
             <RefreshCw className="h-4 w-4" />
             รีเฟรช

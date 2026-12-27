@@ -8,7 +8,7 @@
 import { useSession } from "@/lib/auth/client";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { Clock, MessageSquare, ShieldCheck } from "lucide-react";
+import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function PendingApprovalPage() {
@@ -45,7 +45,7 @@ export function PendingApprovalPage() {
     >
       <div
         id="pending-approval-card"
-        className="border-border bg-card w-full max-w-md rounded-xl border p-8 text-center shadow-lg"
+        className="border-border bg-card w-full max-w-md rounded-xl border p-8 text-center"
       >
         {/* Icon */}
         <div
@@ -69,47 +69,9 @@ export function PendingApprovalPage() {
           id="pending-approval-description"
           className="text-muted-foreground mb-6 text-sm leading-relaxed"
         >
-          บัญชี LINE ของคุณยังไม่ได้รับการอนุมัติให้ใช้งาน
-          <br />
-          กรุณารอสัญญา่ admin เพื่อขออนุมัติใช้งาน
+          บัญชี LINE ของคุณยังไม่ได้รับการอนุมัติ
+          ผู้ดูแลระบบต้องอนุมัติก่อนจึงจะใช้งานได้
         </p>
-
-        {/* Info */}
-        <div
-          id="pending-approval-info"
-          className="border-border bg-muted/50 mb-8 rounded-lg border p-4 text-left"
-          role="region"
-          aria-label="ข้อมูลเพิ่มเติม"
-        >
-          <div className="mb-3 flex items-start gap-3">
-            <MessageSquare
-              className="text-primary h-5 w-5 shrink-0"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="text-foreground text-sm font-medium">
-                อะไรบ้างที่ต้องการอนุมัติ?
-              </p>
-              <p className="text-muted-foreground mt-1 text-xs">
-                LINE Messaging API: ส่งคำสั่งผ่าน LINE Bot
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-3">
-            <ShieldCheck
-              className="text-primary h-5 w-5 shrink-0"
-              aria-hidden="true"
-            />
-            <div>
-              <p className="text-foreground text-sm font-medium">
-                ผู้อนุมัติบางคน?
-              </p>
-              <p className="text-muted-foreground mt-1 text-xs">
-                Admin จะตรวจสอบและอนุมัติคำขอของคุณ
-              </p>
-            </div>
-          </div>
-        </div>
 
         {/* Actions */}
         <div id="pending-approval-actions" className="flex flex-col gap-3">
@@ -130,14 +92,6 @@ export function PendingApprovalPage() {
             ออกจากระบบ
           </Button>
         </div>
-
-        {/* Help text */}
-        <p
-          id="pending-approval-help"
-          className="text-muted-foreground mt-6 text-xs"
-        >
-          หากมีข้อสงสัย หรือต้องการติดต่อ admin โปรดติดต่อทีมงาน
-        </p>
       </div>
     </main>
   );

@@ -14,7 +14,7 @@ export const StatisticsTabContent: React.FC<StatisticsTabContentProps> = ({
 }) => {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-      <div className="rounded-xl border border-slate-200/80 p-4 dark:border-white/[0.06]">
+      <div>
         <h3 className="mb-4 text-xs font-medium text-slate-500 dark:text-slate-400">
           สัดส่วนการมาทำงาน
         </h3>
@@ -23,7 +23,7 @@ export const StatisticsTabContent: React.FC<StatisticsTabContentProps> = ({
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200/80 p-4 dark:border-white/[0.06]">
+      <div>
         <h3 className="mb-4 text-xs font-medium text-slate-500 dark:text-slate-400">
           การทำงานครบตามเวลา (9 ชม.)
         </h3>

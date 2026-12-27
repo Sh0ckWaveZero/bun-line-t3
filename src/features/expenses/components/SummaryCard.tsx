@@ -22,7 +22,7 @@ export function SummaryCard({
   return (
     <div
       id={`summary-card-${id}`}
-      className={`border-border/30 bg-card dark:bg-card/80 rounded-xl border px-5 py-4 shadow-sm ${className ?? ""}`}
+      className={`border-border/30 bg-card dark:bg-card/80 rounded-xl border px-5 py-4 ${className ?? ""}`}
     >
       <div
         id={`summary-card-header-${id}`}

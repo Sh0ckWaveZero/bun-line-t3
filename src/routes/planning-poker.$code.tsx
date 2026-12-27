@@ -10,7 +10,7 @@ export const Route = createFileRoute("/planning-poker/$code")({
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, "")
       .slice(0, 6);
-    const title = `Planning Poker · ${code}`;
+    const title = `Planning Poker ${code}`;
     const description = `Room ${code} is estimating story points — join with the code, vote in secret, reveal at once. No sign-in needed.`;
     const image = absoluteUrl("/og-poker.png");
     const url = absoluteUrl(`/planning-poker/${code}`);

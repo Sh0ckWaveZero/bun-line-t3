@@ -25,7 +25,7 @@ import {
   TablePageSizeSelect,
   TablePagination,
 } from "@/components/ui/table-pagination";
-import { AlertTriangle, Users } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import {
   countPermissionStatuses,
   fetchPermissions,
@@ -163,18 +163,11 @@ export function LinePermissionsPage() {
     <main className="min-h-[calc(100vh-3.5rem)] bg-[#f5f7f8] py-7 text-slate-900 dark:bg-[#0d0f11] dark:text-slate-100">
       <div className="container mx-auto px-4">
         <header>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[28px] leading-none font-semibold tracking-[-0.04em] text-slate-950 dark:text-white">
-              จัดการสิทธิ์ LINE Features
-            </h1>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              <Users className="size-3.5" aria-hidden="true" />
-              {statusCounts.approved} อนุมัติแล้ว
-            </span>
-          </div>
+          <h1 className="text-2xl font-semibold text-slate-950 dark:text-white">
+            สิทธิ์ใช้งานฟีเจอร์ LINE
+          </h1>
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            อนุมัติสิทธิ์การใช้งานฟีเจอร์ต่างๆ สำหรับ LINE users · DCA
-            อัตโนมัติใช้เฉพาะแชตส่วนตัว
+            DCA อัตโนมัติใช้ได้เฉพาะแชตส่วนตัว
           </p>
         </header>
 
@@ -189,7 +182,7 @@ export function LinePermissionsPage() {
         )}
 
         <section
-          className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_10px_34px_rgba(16,24,40,0.05)] dark:border-white/[0.08] dark:bg-[#151719] dark:shadow-none"
+          className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#151719]"
           aria-label="รายการสิทธิ์ LINE users"
         >
           <div className={cn("t-skel", isRevealed && "is-revealed")}>
@@ -206,10 +199,6 @@ export function LinePermissionsPage() {
                 <h2 className="text-base font-semibold text-slate-900 dark:text-white">
                   สิทธิ์ผู้ใช้ทั้งหมด
                 </h2>
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {approvals.length} คน · {statusCounts.pending} รออนุมัติ ·{" "}
-                  {statusCounts.rejected} ปฏิเสธ
-                </p>
               </div>
 
               <PermissionFilterTabs

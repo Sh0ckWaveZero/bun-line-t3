@@ -147,7 +147,6 @@ export function MobileCalendarPage() {
         aria-label="รายการวันหยุดและวันลา"
       >
         <MobileCalendarOverview
-          currentDate={currentDate}
           holidayCount={holidayCount}
           leaveCount={leaveCount}
           wfhCount={wfhCount}

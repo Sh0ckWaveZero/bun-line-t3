@@ -23,17 +23,14 @@ import type { OpenApprovalMenu } from "@/features/line/components/ApprovalAction
 import { ApprovalPageHeader } from "@/features/line/components/ApprovalPageHeader";
 import { ApprovalPermissionError } from "@/features/line/components/ApprovalPermissionError";
 import { ApprovalSkeleton } from "@/features/line/components/ApprovalSkeleton";
-import { ApprovalStatsSection } from "@/features/line/components/ApprovalStatsSection";
 import { ApprovalTable } from "@/features/line/components/ApprovalTable";
 import { ApprovalToolbar } from "@/features/line/components/ApprovalToolbar";
 import {
   ApprovalFetchError,
   computeApprovalCounts,
-  countRejectedWithReason,
   fetchApprovalStats,
   fetchApprovals,
   filterApprovalItems,
-  findLatestPending,
   LINE_APPROVALS_KEY,
   LINE_APPROVAL_STATS_KEY,
   PAGE_SIZE_OPTIONS,
@@ -51,14 +48,12 @@ const getPermissionErrorMessage = (error: unknown): string | null => {
   return error.status === 401 || error.status === 403 ? error.message : null;
 };
 
-/** หัวตาราง: สรุปจำนวนคำขอ — โชว์โน้ตตัดข้อมูลเมื่อผลลัพธ์เกินลิมิตที่เซิร์ฟเวอร์ส่งมา */
+/** หัวตาราง — โชว์โน้ตเมื่อผลลัพธ์เกินลิมิตที่เซิร์ฟเวอร์ส่งมา */
 const ApprovalListHeader = ({
-  counts,
   visibleTotal,
   totalCount,
   isTruncated,
 }: {
-  counts: { all: number; PENDING: number; REJECTED: number };
   visibleTotal: number;
   totalCount: number;
   isTruncated: boolean;
@@ -67,10 +62,11 @@ const ApprovalListHeader = ({
     <h2 className="text-base font-semibold text-slate-900 dark:text-white">
       คำขอทั้งหมด
     </h2>
-    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-      {counts.all} บัญชี · {counts.PENDING} รออนุมัติ · {counts.REJECTED} ปฏิเสธ
-      {isTruncated && ` · แสดง ${visibleTotal} รายการล่าสุดจาก ${totalCount}`}
-    </p>
+    {isTruncated && (
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        แสดง {visibleTotal} รายการล่าสุดจาก {totalCount}
+      </p>
+    )}
   </div>
 );
 
@@ -157,12 +153,6 @@ export function LineApprovalPage() {
   const hasFilters = Boolean(searchQuery) || activeTab !== "all";
   const isTruncated = (approvalsQuery.data?.total ?? 0) > items.length;
 
-  const latestPending = useMemo(() => findLatestPending(items), [items]);
-  const rejectedWithReason = useMemo(
-    () => countRejectedWithReason(items),
-    [items],
-  );
-
   // โหลดครั้งแรก = session ยังไม่มา หรือ query กำลังยิงครั้งแรก (refetch พื้นหลังไม่นับ)
   const isInitialLoading =
     authStatus !== "authenticated" || approvalsQuery.isLoading;
@@ -202,7 +192,6 @@ export function LineApprovalPage() {
       <main className="min-h-[calc(100vh-3.5rem)] bg-[#f5f7f8] py-7 text-slate-900 dark:bg-[#0d0f11] dark:text-slate-100">
         <div className="container mx-auto px-4">
           <ApprovalPageHeader
-            counts={counts}
             isFetchingList={isFetchingList}
             onRefresh={handleRefresh}
           />
@@ -217,14 +206,8 @@ export function LineApprovalPage() {
             </div>
           )}
 
-          <ApprovalStatsSection
-            counts={counts}
-            latestPending={latestPending}
-            rejectedWithReason={rejectedWithReason}
-          />
-
           <section
-            className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_10px_34px_rgba(16,24,40,0.05)] dark:border-white/[0.08] dark:bg-[#151719] dark:shadow-none"
+            className="mt-6 overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-white/[0.08] dark:bg-[#151719]"
             aria-label="รายการคำขออนุมัติ LINE users"
           >
             <div className={cn("t-skel", isRevealed && "is-revealed")}>
@@ -238,7 +221,6 @@ export function LineApprovalPage() {
               )}
               <div className="t-skel-content" inert={!isRevealed}>
                 <ApprovalListHeader
-                  counts={counts}
                   visibleTotal={items.length}
                   totalCount={approvalsQuery.data?.total ?? 0}
                   isTruncated={isTruncated}

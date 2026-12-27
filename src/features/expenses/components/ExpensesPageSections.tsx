@@ -76,13 +76,10 @@ export function ExpensesPageHeader({
   onRefresh,
 }: ExpensesPageHeaderProps) {
   return (
-    <div
-      id="expenses-header"
-      className="border-border/70 bg-card/80 dark:bg-card/65 mb-6 overflow-hidden rounded-xl border p-4 sm:mb-8 sm:p-5"
-    >
+    <div id="expenses-header" className="mb-6">
       <div
         id="expenses-header-inner"
-        className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <div id="expenses-header-title">
           <h1
@@ -91,12 +88,6 @@ export function ExpensesPageHeader({
           >
             รายรับรายจ่าย
           </h1>
-          <p
-            id="expenses-subtitle"
-            className="text-muted-foreground mt-1 max-w-2xl text-sm"
-          >
-            บันทึกและติดตามการเงินของคุณ
-          </p>
         </div>
         <div
           id="expenses-header-actions"
@@ -125,6 +116,7 @@ export function ExpensesPageHeader({
             size="sm"
             disabled={exporting || transactionCount === 0}
             onClick={onExport}
+            aria-label="ส่งออก Excel"
             className="hover:bg-muted gap-2 transition-colors"
           >
             {exporting ? (
@@ -132,13 +124,14 @@ export function ExpensesPageHeader({
             ) : (
               <Download size={14} />
             )}
-            <span className="hidden sm:inline">Export</span>
+            <span className="hidden sm:inline">ส่งออก Excel</span>
           </Button>
           <Button
             id="btn-category-manager"
             variant="outline"
             size="sm"
             onClick={onOpenCategoryManager}
+            aria-label="หมวดหมู่"
             className="hover:bg-muted gap-2 transition-colors"
           >
             <Tag size={14} />

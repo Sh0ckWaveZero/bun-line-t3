@@ -170,7 +170,7 @@ export function WeightChartCard({
     () => ({
       use: tooltip,
       format: (point: { datum: SeriesDatum }) =>
-        `${dayYearFormatter.format(point.datum.date)} · ${point.datum.series} ${point.datum.value.toFixed(
+        `${dayYearFormatter.format(point.datum.date)} ${point.datum.series} ${point.datum.value.toFixed(
           point.datum.unit === "%" ? 1 : 2,
         )} ${point.datum.unit}`,
     }),
@@ -286,7 +286,6 @@ export function WeightChartCard({
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <LegendItem color={weightColor} label="น้ำหนัก (กก.)" variant="dot" />
             <LegendItem color={averageColor} label="เฉลี่ย 7 วัน" variant="line" />
-            <LegendItem color={fatColor} label="ไขมัน (%)" variant="line" />
           </div>
         </div>
         <div role="group" aria-label="ช่วงเวลา" className="flex gap-1">
@@ -327,12 +326,12 @@ export function WeightChartCard({
               />
             </div>
             <div>
-              <p className="text-muted-foreground px-1 font-mono text-[11px]">
+              <p className="text-foreground px-1 text-sm font-semibold">
                 ไขมัน (%)
               </p>
               {fatChart === null ? (
                 <p className="text-muted-foreground px-1 py-4 text-xs">
-                  ยังไม่มีค่าไขมันในช่วงนี้ — ต้องมี impedance และส่วนสูง/วันเกิดในโปรไฟล์
+                  ยังไม่มีค่าไขมันในช่วงนี้ เติมส่วนสูง/วันเกิดในโปรไฟล์และชั่งด้วยเท้าเปล่า
                 </p>
               ) : (
                 <div className="relative h-[120px] w-full sm:h-[140px]">

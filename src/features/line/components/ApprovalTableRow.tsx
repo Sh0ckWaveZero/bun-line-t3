@@ -54,7 +54,7 @@ function UserAvatar({
 
   return (
     <div
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-slate-200 to-slate-300 text-xs font-semibold text-slate-700 dark:from-slate-700 dark:to-slate-800 dark:text-slate-200 dark:ring-1 dark:ring-white/10"
+      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200 dark:ring-1 dark:ring-white/10"
       aria-label={displayName ?? "ผู้ใช้ LINE"}
     >
       {initials === "?" ? <User className="size-4" /> : initials}

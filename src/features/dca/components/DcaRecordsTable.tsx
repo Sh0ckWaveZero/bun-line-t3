@@ -376,7 +376,6 @@ export const DcaRecordsTable = ({
       <DcaRecordsToolbar
         texts={t.table}
         query={query}
-        filteredCount={filtered.length}
         pageSize={pageSize}
         pageSizeOpen={pageSizeOpen}
         onQueryChange={(value) => {
@@ -438,7 +437,6 @@ export const DcaRecordsTable = ({
 interface DcaRecordsToolbarProps {
   texts: DcaTableTexts;
   query: string;
-  filteredCount: number;
   pageSize: number;
   pageSizeOpen: boolean;
   onQueryChange: (value: string) => void;
@@ -449,7 +447,6 @@ interface DcaRecordsToolbarProps {
 function DcaRecordsToolbar({
   texts,
   query,
-  filteredCount,
   pageSize,
   pageSizeOpen,
   onQueryChange,
@@ -469,9 +466,6 @@ function DcaRecordsToolbar({
             className="text-foreground w-full bg-transparent font-mono text-xs outline-none placeholder:text-[var(--muted-foreground)]"
           />
         </div>
-        <span className="text-muted-foreground font-mono text-[11px]">
-          {texts.records(filteredCount)}
-        </span>
       </div>
       <div className="text-muted-foreground flex items-center gap-2 font-mono text-xs">
         <span className="hidden sm:inline">{texts.rowsPerPage}</span>
@@ -555,9 +549,9 @@ function DcaMobileRecords({
           </div>
           <div className="text-muted-foreground mt-1.5 grid grid-cols-3 gap-x-3 font-mono text-[10px]">
             <div>
-              <span className="opacity-60">Fiat</span>
+              <span className="opacity-60">{texts.colFiat}</span>
               <div className="text-foreground text-[11px]">
-                {fmtInt(row.order.amountTHB)} ฿
+                {fmtInt(row.order.amountTHB)}
               </div>
             </div>
             <div>
@@ -567,7 +561,7 @@ function DcaMobileRecords({
               </div>
             </div>
             <div>
-              <span className="opacity-60">Price</span>
+              <span className="opacity-60">{texts.colPrice}</span>
               <div className="text-foreground text-[11px]">
                 {fmtInt(row.order.pricePerCoin)}
               </div>
@@ -661,7 +655,7 @@ function DcaDesktopRecords({
                   : undefined
               }
               className={
-                "bg-muted text-muted-foreground border-border border-b px-3 py-2.5 text-[10px] font-medium tracking-wider whitespace-nowrap uppercase " +
+                "bg-muted text-muted-foreground border-border border-b px-3 py-2.5 text-xs font-medium whitespace-nowrap " +
                 (column.left ? "text-left" : "text-right") +
                 " " +
                 (column.hideMobile ? "hidden lg:table-cell" : "")
@@ -699,7 +693,7 @@ function DcaDesktopRecords({
           ))}
           <th
             scope="col"
-            className="bg-muted text-muted-foreground border-border border-b px-3 py-2.5 text-right text-[10px] font-medium tracking-wider whitespace-nowrap uppercase"
+            className="bg-muted text-muted-foreground border-border border-b px-3 py-2.5 text-right text-xs font-medium whitespace-nowrap"
           >
             {texts.actions}
           </th>

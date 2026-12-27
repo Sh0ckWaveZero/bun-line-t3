@@ -43,9 +43,14 @@ export function RoongiTicketResults({
                   </p>
                   <ul className="mt-2">
                     {result.matches.map((match) => (
-                      <li key={match.label}>
-                        {match.label} · {match.price.toLocaleString("th-TH")}{" "}
-                        บาท
+                      <li
+                        key={match.label}
+                        className="flex flex-wrap justify-between gap-x-4"
+                      >
+                        <span>{match.label}</span>
+                        <span className="tabular-nums">
+                          {match.price.toLocaleString("th-TH")} บาท
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -76,7 +81,9 @@ export function RoongiTicketResults({
                             </span>
                           </p>
                         ) : (
-                          <p>ถ้าเป็นเลขนี้ จะตรง{near.label}</p>
+                          <p>
+                            ถ้าเป็นเลขนี้ จะตรง{near.label} {near.winning}
+                          </p>
                         )}
                         {near.adjustment && (
                           <p className="mt-1 text-fuchsia-950 dark:text-fuchsia-100">
@@ -109,8 +116,7 @@ export function RoongiTicketResults({
                           />
                         </div>
                         <p className="mt-1 text-fuchsia-950 dark:text-fuchsia-100">
-                          ต่างจากเลขของคุณ {near.differences} หลัก · เลขรางวัล{" "}
-                          {near.winning}
+                          ต่างจากเลขของคุณ {near.differences} หลัก
                         </p>
                       </li>
                     ))}

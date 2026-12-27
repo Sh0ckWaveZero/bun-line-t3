@@ -364,7 +364,7 @@ const PlanningPokerRoomHeader = ({
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div>
         <p className="text-muted-foreground text-xs">
-          Planning Poker · Room code
+          Room code
         </p>
         <h1
           className="font-mono text-2xl font-bold tracking-widest sm:text-3xl"
@@ -505,9 +505,6 @@ const PlayersCard = ({
         revealedAt={room.revealedAt}
         serverNow={room.serverNow}
       />
-      <span className="text-muted-foreground text-sm" aria-hidden="true">
-        ·
-      </span>
       <span className="text-muted-foreground text-sm tabular-nums">
         Voted {votedCount}/{voterCount}
       </span>

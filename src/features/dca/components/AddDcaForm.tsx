@@ -1,5 +1,4 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Pencil, Plus } from "lucide-react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -86,12 +85,7 @@ export const AddDcaForm = ({ onClose, onSuccess, order }: AddDcaFormProps) => {
     >
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg gap-0 overflow-y-auto p-0">
         <DialogHeader className="border-border border-b px-6 py-5 pr-14 text-left">
-          <DialogTitle className="flex items-center gap-2 text-lg">
-            {isEditing ? (
-              <Pencil aria-hidden="true" className="text-primary h-5 w-5" />
-            ) : (
-              <Plus aria-hidden="true" className="text-primary h-5 w-5" />
-            )}
+          <DialogTitle className="text-lg">
             {isEditing ? "แก้ไขรายการ DCA" : "เพิ่มรายการ DCA"}
           </DialogTitle>
           <DialogDescription>

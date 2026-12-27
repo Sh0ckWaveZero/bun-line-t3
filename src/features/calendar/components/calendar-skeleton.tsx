@@ -7,7 +7,7 @@ export function SkeletonGrid() {
         {WEEKDAYS.map((d) => (
           <div
             key={d}
-            className="text-muted-foreground px-3 py-3 text-center text-xs font-semibold tracking-widest uppercase"
+            className="text-muted-foreground px-3 py-2.5 text-center text-xs font-semibold"
           >
             {d}
           </div>

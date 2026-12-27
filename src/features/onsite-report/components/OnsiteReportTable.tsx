@@ -18,7 +18,7 @@ import type { OnsiteReport } from "../types";
 const ROW_CLASS =
   "border-b border-slate-100 text-[13px] text-slate-700 transition-colors group-hover:bg-slate-50/80 dark:border-white/[0.06] dark:text-slate-200 dark:group-hover:bg-white/[0.04]";
 const HEADER_CLASS =
-  "px-3 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400";
+  "px-3 py-2.5 text-left text-[11px] font-semibold tracking-wide text-slate-500 dark:text-slate-400";
 
 interface OnsiteReportTableProps {
   reports: OnsiteReport[];
@@ -44,12 +44,12 @@ export const OnsiteReportTable = ({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-white/[0.08] dark:bg-white/[0.03]">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-white/[0.08] dark:bg-white/[0.03]">
         <table className="w-full min-w-[640px] border-collapse">
           <thead>
             <tr className="border-b border-slate-200 dark:border-white/[0.08]">
               <th className={HEADER_CLASS}>Doc No</th>
-              <th className={HEADER_CLASS}>Client</th>
+              <th className={HEADER_CLASS}>ลูกค้า</th>
               <th className={HEADER_CLASS}>วันที่เข้าบริการ</th>
               <th className={HEADER_CLASS}>Project Code</th>
               <th className={HEADER_CLASS}>Phase</th>
@@ -104,7 +104,7 @@ export const OnsiteReportTable = ({
                         setSelected(report);
                       }}
                       aria-label={`จัดการ ${report.docNo}`}
-                      className="cursor-pointer rounded-lg p-1.5 text-slate-400 opacity-70 transition-colors group-hover:opacity-100 hover:bg-slate-200 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:hover:bg-white/[0.08] dark:hover:text-slate-200"
+                      className="cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:hover:bg-white/[0.08] dark:hover:text-slate-200"
                     >
                       <MoreHorizontal className="size-4" aria-hidden="true" />
                     </button>
@@ -131,7 +131,7 @@ export const OnsiteReportTable = ({
                 {selected.revision}.0
               </DialogTitle>
               <DialogDescription>
-                {selected.clientName} · {formatDateTh(selected.onsiteDate)}
+                {selected.clientName} วันที่ {formatDateTh(selected.onsiteDate)}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-2">

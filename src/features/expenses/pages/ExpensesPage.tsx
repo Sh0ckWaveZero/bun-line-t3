@@ -19,7 +19,7 @@ import { useTransactionModal } from "@/features/expenses/hooks/useTransactionMod
 import { useExpensePageUI } from "@/features/expenses/hooks/useExpensePageUI";
 import { useBudgets } from "@/features/expenses/hooks/useBudgets";
 import { Plus } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function ExpensesPage() {
   useEffect(() => {
@@ -108,46 +108,6 @@ export function ExpensesPage() {
   const [showBudgetModal, setShowBudgetModal] = useState(false);
   const [activeTab, setActiveTab] = useState<TransactionTab>("all");
 
-  const fabRef = useRef<HTMLDivElement>(null);
-
-  // FAB glow animation — RAF coalesce + cache center (FAB fixed → เปลี่ยนตำแหน่งตอน resize เท่านั้น)
-  useEffect(() => {
-    const el = fabRef.current;
-    if (!el) return;
-
-    let cx = 0;
-    let cy = 0;
-    let rafId = 0;
-    let lastE: PointerEvent | null = null;
-
-    const recomputeCenter = () => {
-      const rect = el.getBoundingClientRect();
-      cx = rect.left + rect.width / 2;
-      cy = rect.top + rect.height / 2;
-    };
-    const update = () => {
-      rafId = 0;
-      const e = lastE;
-      if (!e) return;
-      let deg = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI;
-      if (deg < 0) deg += 360;
-      el.style.setProperty("--start", String(deg + 90));
-    };
-    const onMove = (e: PointerEvent) => {
-      lastE = e;
-      if (!rafId) rafId = requestAnimationFrame(update);
-    };
-
-    recomputeCenter();
-    window.addEventListener("pointermove", onMove, { passive: true });
-    window.addEventListener("resize", recomputeCenter);
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("resize", recomputeCenter);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
-
   const txModal = useTransactionModal({
     createTransaction,
     updateTransaction,
@@ -218,25 +178,14 @@ export function ExpensesPage() {
           </div>
         </div>
 
-        <div
-          id="fab-wrapper"
-          ref={fabRef}
-          className="glow-fab-wrapper fixed right-4 bottom-6 z-40 sm:right-8 sm:bottom-8"
+        <Button
+          id="fab-add-btn"
+          onClick={txModal.openAdd}
+          aria-label="เพิ่มรายการ"
+          className="fixed right-4 bottom-6 z-40 h-14 w-14 rounded-full p-0 shadow-lg sm:right-8 sm:bottom-8"
         >
-          <div id="fab-glow-ring" className="glow-fab-ring" />
-          <Button
-            id="fab-add-btn"
-            onClick={txModal.openAdd}
-            aria-label="เพิ่มรายการ"
-            className="group/btn bg-primary/40 text-primary-foreground relative h-14 w-14 overflow-hidden rounded-full p-0 shadow-lg"
-          >
-            <span
-              id="fab-hover-layer"
-              className="bg-primary pointer-events-none absolute inset-0 transition-[clip-path] duration-500 ease-in-out [clip-path:circle(0%)] group-hover/btn:[clip-path:circle(100%)] group-active/btn:[clip-path:circle(100%)]"
-            />
-            <Plus id="fab-icon" size={24} className="relative z-10" />
-          </Button>
-        </div>
+          <Plus size={24} />
+        </Button>
 
         <ExpensesPageModalLayer
           categories={categories}

@@ -61,7 +61,7 @@ export function UserSection({
               </Avatar>
               <span
                 id="user-name-display"
-                className="text-muted-foreground hidden text-sm drop-shadow-sm sm:inline"
+                className="text-muted-foreground hidden text-sm sm:inline"
               >
                 {session.user?.name}
               </span>

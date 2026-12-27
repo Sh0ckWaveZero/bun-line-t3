@@ -29,7 +29,6 @@ import {
   Plus,
   RefreshCw,
   Trash2,
-  Users,
 } from "lucide-react";
 
 interface SubscriptionDetailState {
@@ -115,7 +114,7 @@ function SubscriptionDetailHeader({
         <button
           type="button"
           onClick={onBack}
-          className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+          className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
         >
           <ArrowLeft className="h-4 w-4" />
           กลับ
@@ -139,7 +138,7 @@ function SubscriptionDetailHeader({
           <button
             type="button"
             onClick={onEdit}
-            className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 shadow-sm transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
+            className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
           >
             <Pencil className="h-4 w-4" />
             แก้ไข
@@ -232,7 +231,7 @@ function SubscriptionPaymentsSection({
 
   return (
     <>
-      {isAdmin && payments.length === 0 && (
+      {isAdmin && !detailLoading && payments.length === 0 && (
         <div className="mb-5 rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-center dark:border-gray-700 dark:bg-gray-800">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {isDue
@@ -240,38 +239,25 @@ function SubscriptionPaymentsSection({
               : `เก็บเงินปีละครั้งในเดือน${startDate.toLocaleDateString("th-TH", { month: "long" })}`}
           </p>
           {canGenerate && (
-            <>
-              <button
-                type="button"
-                onClick={onGeneratePayments}
-                disabled={isGeneratingPayments}
-                className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500"
-              >
-                {isGeneratingPayments ? (
-                  <>
-                    <RefreshCw className="h-4 w-4 animate-spin" />
-                    กำลังสร้าง...
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-4 w-4" />
-                    สร้างรายการจ่ายเงิน
-                  </>
-                )}
-              </button>
-              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                ดึงข้อมูลสมาชิกทั้งหมดมาสร้าง payment อัตโนมัติ
-              </p>
-            </>
+            <button
+              type="button"
+              onClick={onGeneratePayments}
+              disabled={isGeneratingPayments}
+              className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500"
+            >
+              {isGeneratingPayments ? (
+                <>
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                  กำลังสร้าง...
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4" />
+                  สร้างรายการจ่ายเงิน
+                </>
+              )}
+            </button>
           )}
-        </div>
-      )}
-
-      {!isAdmin && payments.length === 0 && !detailLoading && (
-        <div className="mb-5 rounded-2xl border border-gray-200 bg-gray-50 p-6 text-center dark:border-gray-700 dark:bg-gray-800">
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            ยังไม่มีรายการจ่ายเงินสำหรับเดือนนี้
-          </p>
         </div>
       )}
 
@@ -279,7 +265,7 @@ function SubscriptionPaymentsSection({
         <div className="flex h-48 items-center justify-center rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800">
           <RefreshCw className="h-6 w-6 animate-spin text-gray-400" />
         </div>
-      ) : (
+      ) : isAdmin && payments.length === 0 ? null : (
         <PaymentTable
           payments={payments}
           members={members}
@@ -342,17 +328,14 @@ function SubscriptionMembersSection({
   return (
     <div className="mt-6">
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-gray-500 dark:text-gray-400" />
-          <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-            สมาชิก ({activeMembers.length} คน)
-          </h2>
-        </div>
+        <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+          สมาชิก ({activeMembers.length} คน)
+        </h2>
         {isAdmin && (
           <button
             type="button"
             onClick={onOpenAddMember}
-            className="flex cursor-pointer items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500"
+            className="flex cursor-pointer items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
           >
             <Plus className="h-3.5 w-3.5" />
             เพิ่มสมาชิก
@@ -367,7 +350,7 @@ function SubscriptionMembersSection({
             className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-linear-to-br from-indigo-400 to-purple-500 text-sm font-bold text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">
                 {member.name.charAt(0).toUpperCase()}
               </div>
               <div>
@@ -557,12 +540,12 @@ function SubscriptionDetailDialogs({
           onOpenChange={(open) => !open && actions.onCloseGenerateAlert()}
           title={
             state.generateSuccessAlert.created > 0
-              ? "สร้างรายการจ่ายเงินสำเร็จ!"
+              ? "สร้างรายการจ่ายเงินแล้ว"
               : "มีรายการจ่ายเงินอยู่แล้ว"
           }
           description={
             state.generateSuccessAlert.created > 0
-              ? `สร้างรายการจ่ายเงินสำเร็จ ${state.generateSuccessAlert.created} รายการ`
+              ? `เพิ่ม ${state.generateSuccessAlert.created} รายการสำหรับเดือนนี้`
               : "รายการจ่ายเงินสำหรับเดือนนี้มีอยู่แล้วทั้งหมด"
           }
         />

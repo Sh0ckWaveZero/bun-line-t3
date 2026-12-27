@@ -73,7 +73,7 @@ function WorkModeCard({
         </span>
         <span
           id={`day-detail-${workMode.type}-label-${dateStr}`}
-          className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase"
+          className="text-muted-foreground text-xs font-medium"
         >
           {meta.label}
         </span>
@@ -117,7 +117,7 @@ function DayDetailHolidayCard({
         </span>
         <span
           id={`day-detail-holiday-label-${dateStr}`}
-          className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase"
+          className="text-muted-foreground text-xs font-medium"
         >
           วันหยุด
         </span>
@@ -174,7 +174,7 @@ function DayDetailLeaveCard({
         </span>
         <span
           id={`day-detail-leave-label-${dateStr}`}
-          className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase"
+          className="text-muted-foreground text-xs font-medium"
         >
           วันลางาน
         </span>

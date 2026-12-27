@@ -76,19 +76,12 @@ export const AttendanceTable: React.FC<AttendanceTableProps> = ({
   );
 
   const today = new Date().toISOString().split("T")[0];
-  const todayFormatted = new Date().toISOString();
 
   return (
     <div>
-      <div className="flex flex-col gap-1 px-5 pt-5 sm:flex-row sm:items-baseline sm:justify-between sm:px-6">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-          รายละเอียดการเข้างาน
-        </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          {dateFormatters.fullDate(todayFormatted)} · {sortedRecords.length}{" "}
-          รายการ
-        </p>
-      </div>
+      <h2 className="px-5 pt-5 text-base font-semibold text-slate-900 sm:px-6 dark:text-white">
+        รายละเอียดการเข้างาน
+      </h2>
 
       {sortedRecords.length === 0 ? (
         <EmptyTableMessage />

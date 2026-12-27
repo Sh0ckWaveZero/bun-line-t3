@@ -1,7 +1,7 @@
 import { Loader2 } from "lucide-react";
 
 interface DeleteConfirmBlockProps {
-  /** หัวข้อยืนยัน เช่น "⚠️ ยืนยันการลบ subscription นี้?" */
+  /** หัวข้อยืนยัน เช่น "ยืนยันการลบ subscription นี้?" */
   title: string;
   /** คำอธิบายผลกระทบของการลบ */
   description: string;

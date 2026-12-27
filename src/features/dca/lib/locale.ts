@@ -4,8 +4,6 @@ export interface DcaLocaleStrings {
   // Topbar
   topbar: {
     title: string;
-    subtitle: string;
-    lastSync: string;
     refresh: string;
     import: string;
     addDca: string;
@@ -15,7 +13,6 @@ export interface DcaLocaleStrings {
   // PnlCard
   pnl: {
     unrealizedPnl: string;
-    live: string;
     noPurchases: string;
     loadingPrice: string;
     marketValue: string;
@@ -60,21 +57,17 @@ export interface DcaLocaleStrings {
     spendFiat: string;
     totalSatoshi: string;
     currentBtcPrice: string;
-    marketValue: string;
     averageCost: string;
     todaySatPerThb: string;
     maxDrawdown: string;
-    profitLoss: string;
     worstSingleBuy: string;
     bestSingleBuy: string;
     footDaysPerDay: (days: number, perDay: number) => string;
     footBtc: (btc: string) => string;
-    footBitkubSpot: string;
-    footPortfolioValue: string;
+    footBitkub: string;
     footAcrossAllBuys: string;
     footVsAvg: (diff: string) => string;
     footPeakToTrough: string;
-    footUnrealized: (value: string) => string;
     footNoLosingEntries: string;
     footNoDate: string;
   };
@@ -93,7 +86,6 @@ export interface DcaLocaleStrings {
   // DcaRecordsTable
   table: {
     searchPlaceholder: string;
-    records: (count: number) => string;
     rowsPerPage: string;
     showingRange: (start: number, end: number, total: number) => string;
     showingEmpty: string;
@@ -124,14 +116,11 @@ export interface DcaLocaleStrings {
     deleteLocalOnly: string;
   };
 
-  // SectionLabel
+  // Section headings
   section: {
     overviewTitle: string;
-    overviewHint: string;
     metricsTitle: string;
-    metricsHint: string;
     historyTitle: string;
-    historyHint: string;
   };
 }
 
@@ -139,8 +128,6 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
   th: {
     topbar: {
       title: "DCA Tracker",
-      subtitle: "sats/THB",
-      lastSync: "ซิงค์ล่าสุด",
       refresh: "รีเฟรช",
       import: "นำเข้าจากไฟล์",
       addDca: "เพิ่ม DCA",
@@ -148,12 +135,11 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
     },
     pnl: {
       unrealizedPnl: "กำไร/ขาดทุน ยังไม่เกิด",
-      live: "สด",
       noPurchases: "ยังไม่มีการซื้อ",
       loadingPrice: "กำลังโหลดราคา...",
       marketValue: "มูลค่าตลาด",
       invested: "ลงทุนแล้ว",
-      allTimeDays: (days: number) => `ตลอดกาล · ${days} วัน`,
+      allTimeDays: (days: number) => `จาก ${days} วัน`,
     },
     chart: {
       modePortfolio: "พอร์ตกับการลงทุน",
@@ -189,29 +175,25 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
       spendFiat: "ใช้ Fiat",
       totalSatoshi: "Satoshi รวม",
       currentBtcPrice: "ราคา BTC ปัจจุบัน",
-      marketValue: "มูลค่าตลาด",
       averageCost: "ต้นทุนเฉลี่ย",
       todaySatPerThb: "วันนี้ sat/THB",
       maxDrawdown: "ดรอปดาวน์สูงสุด",
-      profitLoss: "% กำไร / ขาดทุน",
       worstSingleBuy: "ซื้อที่แย่ที่สุด",
       bestSingleBuy: "ซื้อที่ดีที่สุด",
       footDaysPerDay: (days: number, perDay: number) =>
-        `${days} วัน · ${perDay} ฿/วัน`,
+        `เฉลี่ย ${perDay} ฿/วัน ใน ${days} วัน`,
       footBtc: (btc: string) => `${btc} BTC`,
-      footBitkubSpot: "Bitkub · spot",
-      footPortfolioValue: "พอร์ตของคุณเป็น THB",
+      footBitkub: "Bitkub",
       footAcrossAllBuys: "เฉลี่ยทุกการซื้อ",
       footVsAvg: (diff: string) => `${diff} กับเฉลี่ย`,
       footPeakToTrough: "จากจุดสูงสุดถึงต่ำสุด",
-      footUnrealized: (value: string) => `฿${value} ยังไม่เกิด`,
       footNoLosingEntries: "ไม่มีรายการขาดทุน",
       footNoDate: "—",
     },
     goals: {
-      goalFiatInvested: "เป้าหมาย · การลงทุน Fiat",
-      goalTotalSatoshi: "เป้าหมาย · Satoshi รวม",
-      goalFiat: "เป้าหมาย · ฿",
+      goalFiatInvested: "เป้าหมายการลงทุน Fiat",
+      goalTotalSatoshi: "เป้าหมาย Satoshi รวม",
+      goalFiat: "เป้าหมาย ฿",
       goalSatoshi: "เป้าหมาย",
       btc: (btc: string) => `(${btc} ₿)`,
       sat: "sat",
@@ -219,7 +201,6 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
     },
     table: {
       searchPlaceholder: "ค้นหา...",
-      records: (count: number) => `${count} รายการ`,
       rowsPerPage: "แถวต่อหน้า",
       showingRange: (start: number, end: number, total: number) =>
         `แสดง ${start}–${end} จาก ${total}`,
@@ -254,18 +235,13 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
     },
     section: {
       overviewTitle: "ภาพรวม",
-      overviewHint: "PNL · กราฟ · ชี้เพื่อดูค่ารายวัน",
       metricsTitle: "ตัวชี้วัดและเป้าหมาย",
-      metricsHint: "ตัวเลขหลัก · ความคืบหน้า",
       historyTitle: "ประวัติการซื้อ",
-      historyHint: "เรียงลำดับ · ค้นหา · แบ่งหน้า",
     },
   },
   en: {
     topbar: {
       title: "DCA Tracker",
-      subtitle: "sats/THB",
-      lastSync: "Last sync",
       refresh: "Refresh",
       import: "Import file",
       addDca: "Add DCA",
@@ -273,12 +249,11 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
     },
     pnl: {
       unrealizedPnl: "Unrealized P&L",
-      live: "LIVE",
       noPurchases: "No purchases yet",
       loadingPrice: "Loading price...",
       marketValue: "Market Value",
       invested: "Invested",
-      allTimeDays: (days: number) => `all-time · ${days} days`,
+      allTimeDays: (days: number) => `over ${days} days`,
     },
     chart: {
       modePortfolio: "Portfolio vs Invested",
@@ -314,29 +289,25 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
       spendFiat: "Spend Fiat",
       totalSatoshi: "Total Satoshi",
       currentBtcPrice: "Current BTC Price",
-      marketValue: "Market Value",
       averageCost: "Average Cost",
       todaySatPerThb: "Today sat/THB",
       maxDrawdown: "Max Drawdown",
-      profitLoss: "% Profit / Loss",
       worstSingleBuy: "Worst Single Buy",
       bestSingleBuy: "Best Single Buy",
       footDaysPerDay: (days: number, perDay: number) =>
-        `${days} days · ${perDay} ฿/day`,
+        `${perDay} ฿/day over ${days} days`,
       footBtc: (btc: string) => `${btc} BTC`,
-      footBitkubSpot: "Bitkub · spot",
-      footPortfolioValue: "Your portfolio in THB",
+      footBitkub: "Bitkub",
       footAcrossAllBuys: "Across all buys",
       footVsAvg: (diff: string) => `${diff} vs avg`,
       footPeakToTrough: "Peak-to-trough",
-      footUnrealized: (value: string) => `฿${value} unrealized`,
       footNoLosingEntries: "No losing entries",
       footNoDate: "—",
     },
     goals: {
-      goalFiatInvested: "Goal · Fiat Invested",
-      goalTotalSatoshi: "Goal · Total Satoshi",
-      goalFiat: "Goal · ฿",
+      goalFiatInvested: "Fiat invested goal",
+      goalTotalSatoshi: "Total satoshi goal",
+      goalFiat: "Goal ฿",
       goalSatoshi: "Goal",
       btc: (btc: string) => `(${btc} ₿)`,
       sat: "sat",
@@ -344,7 +315,6 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
     },
     table: {
       searchPlaceholder: "Search...",
-      records: (count: number) => `${count} records`,
       rowsPerPage: "Rows per page",
       showingRange: (start: number, end: number, total: number) =>
         `Showing ${start}–${end} of ${total}`,
@@ -380,11 +350,8 @@ export const dcaLocales: Record<DcaLocale, DcaLocaleStrings> = {
     },
     section: {
       overviewTitle: "Overview",
-      overviewHint: "PNL · chart · hover for daily values",
       metricsTitle: "Metrics & Goals",
-      metricsHint: "core numbers · progress",
       historyTitle: "Buy History",
-      historyHint: "sortable · searchable · paginated",
     },
   },
 };

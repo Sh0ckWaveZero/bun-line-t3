@@ -116,10 +116,7 @@ export function ThaiNamesGeneratorPage() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <Label className="text-sm font-medium">จำนวน</Label>
-                    <Badge
-                      variant="secondary"
-                      className="font-mono tabular-nums"
-                    >
+                    <Badge variant="secondary" className="tabular-nums">
                       {count}
                     </Badge>
                   </div>
@@ -163,8 +160,8 @@ export function ThaiNamesGeneratorPage() {
               </CardContent>
             </Card>
 
-            <div className="bg-card text-muted-foreground rounded-lg border p-4 text-sm">
-              ฐานข้อมูล 22,000+ รายการจาก{" "}
+            <div className="text-muted-foreground text-sm">
+              ข้อมูลชื่อจาก{" "}
               <a
                 href="https://github.com/korkeatw/thai-names-corpus"
                 target="_blank"
@@ -189,10 +186,7 @@ export function ThaiNamesGeneratorPage() {
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between">
-                  <p className="text-muted-foreground text-sm">
-                    สุ่มได้ {generatedNames.length} ชื่อ
-                  </p>
+                <div className="flex justify-end">
                   <Button
                     variant="outline"
                     size="sm"
@@ -220,7 +214,7 @@ export function ThaiNamesGeneratorPage() {
                     return (
                       <div
                         key={fullName}
-                        className="group bg-card hover:bg-accent/50 rounded-lg border p-3 transition-colors"
+                        className="bg-card rounded-lg border p-3"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex min-w-0 items-baseline gap-2">
@@ -237,7 +231,8 @@ export function ThaiNamesGeneratorPage() {
                             onClick={() =>
                               handleCopy(fullName, nameKey("full"))
                             }
-                            className="h-7 w-7 shrink-0 p-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                            aria-label={`คัดลอก ${fullName}`}
+                            className="text-muted-foreground h-7 w-7 shrink-0 p-0"
                           >
                             {copiedKey === nameKey("full") ? (
                               <Check className="text-primary h-3.5 w-3.5" />

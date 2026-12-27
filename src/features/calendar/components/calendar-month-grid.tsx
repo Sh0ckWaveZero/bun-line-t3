@@ -20,7 +20,7 @@ function CalendarWeekdays() {
           key={day}
           id={`calendar-weekday-${day}`}
           className={cn(
-            "text-muted-foreground px-3 py-2.5 text-center text-[11px] font-bold tracking-[0.12em] uppercase",
+            "text-muted-foreground px-3 py-2.5 text-center text-xs font-semibold",
             (day === "อา" || day === "ส") && "text-destructive/60",
           )}
         >

@@ -68,7 +68,7 @@ export const ResultsPanel = ({ summary }: { summary: RoundSummary }) => {
                     {item.voters.length > 0 ? (
                       /* ชื่อผู้โหวตคะแนนนี้ — เยื้องตรงกับแถบ (ข้ามช่องคะแนน) */
                       <p className="text-muted-foreground pl-11 text-xs leading-relaxed">
-                        {item.voters.join(" · ")}
+                        {item.voters.join(", ")}
                       </p>
                     ) : null}
                   </li>

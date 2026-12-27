@@ -22,108 +22,8 @@ interface StatCell {
 }
 
 const fmtInt = (n: number): string => Math.round(n).toLocaleString("en-US");
-const fmtThb = (n: number, d = 2): string =>
-  n.toLocaleString("en-US", {
-    minimumFractionDigits: d,
-    maximumFractionDigits: d,
-  });
-
-const EMPTY_CELLS: StatCell[] = [
-  {
-    lbl: "Spend Fiat",
-    val: "—",
-    sub: "฿",
-    foot: "0 days",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "Total Satoshi",
-    val: "—",
-    sub: "sat",
-    foot: "—",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "Current BTC Price",
-    val: "—",
-    sub: "฿",
-    foot: "Bitkub · spot",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "Market Value",
-    val: "—",
-    sub: "฿",
-    foot: "Your portfolio in THB",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "Average Cost",
-    val: "—",
-    sub: "sat/฿",
-    foot: "Across all buys",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "Today sat/THB",
-    val: "—",
-    sub: "sat/฿",
-    foot: "—",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "Max Drawdown",
-    val: "—",
-    sub: "%",
-    foot: "Peak-to-trough",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "% Profit / Loss",
-    val: "—",
-    sub: "%",
-    foot: "—",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "Worst Single Buy",
-    val: "—",
-    sub: "%",
-    foot: "—",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-  {
-    lbl: "Best Single Buy",
-    val: "—",
-    sub: "%",
-    foot: "—",
-    spark: null,
-    colorClass: "text-muted-foreground",
-    sparkColor: "",
-  },
-];
-
 const POS_CLASS = "text-green-600 dark:text-green-400";
 const NEG_CLASS = "text-red-600 dark:text-red-400";
-const ACCENT_CLASS = "text-orange-500";
 const FG_CLASS = "text-foreground";
 
 function buildCells(
@@ -133,9 +33,6 @@ function buildCells(
 ): StatCell[] {
   const currentPrice = summary.currentPrice ?? 0;
   const totalSatoshi = Math.round(summary.totalBTC * 1e8);
-  const marketValue = currentPrice * summary.totalBTC;
-  const pnlPercent = summary.pnlPercent ?? 0;
-  const pnlValue = summary.pnlValue ?? 0;
 
   const sorted = [...orders].sort(
     (a, b) =>
@@ -160,8 +57,6 @@ function buildCells(
     runningSat += Math.round(o.coinReceived * 1e8);
     cumSatSeries.push(runningSat);
   }
-
-  const portfolioSeries = cumSatSeries.map((sat) => (sat / 1e8) * currentPrice);
 
   const todaySatPerTHB = currentPrice > 0 ? 1e8 / currentPrice : 0;
   const avgCostSatPerTHB =
@@ -225,26 +120,17 @@ function buildCells(
       sub: "sat",
       foot: t.stats.footBtc((totalSatoshi / 1e8).toFixed(8)),
       spark: cumSatSeries.length >= 2 ? cumSatSeries : null,
-      colorClass: ACCENT_CLASS,
-      sparkColor: "rgb(249,115,22)",
+      colorClass: FG_CLASS,
+      sparkColor: "var(--foreground)",
     },
     {
       lbl: t.stats.currentBtcPrice,
       val: currentPrice > 0 ? fmtInt(currentPrice) : "—",
       sub: "฿",
-      foot: t.stats.footBitkubSpot,
+      foot: t.stats.footBitkub,
       spark: priceSeries.length >= 2 ? priceSeries : null,
-      colorClass: ACCENT_CLASS,
-      sparkColor: "rgb(249,115,22)",
-    },
-    {
-      lbl: t.stats.marketValue,
-      val: currentPrice > 0 ? fmtThb(marketValue) : "—",
-      sub: "฿",
-      foot: t.stats.footPortfolioValue,
-      spark: portfolioSeries.length >= 2 ? portfolioSeries : null,
-      colorClass: pnlPercent >= 0 ? POS_CLASS : NEG_CLASS,
-      sparkColor: pnlPercent >= 0 ? "rgb(22,163,74)" : "rgb(220,38,38)",
+      colorClass: FG_CLASS,
+      sparkColor: "var(--foreground)",
     },
     {
       lbl: t.stats.averageCost,
@@ -275,15 +161,6 @@ function buildCells(
       sparkColor: "",
     },
     {
-      lbl: t.stats.profitLoss,
-      val: (pnlPercent >= 0 ? "+" : "") + pnlPercent.toFixed(2),
-      sub: "%",
-      foot: t.stats.footUnrealized(fmtThb(pnlValue)),
-      spark: null,
-      colorClass: pnlPercent >= 0 ? POS_CLASS : NEG_CLASS,
-      sparkColor: "",
-    },
-    {
       lbl: t.stats.worstSingleBuy,
       val: worstPct !== 0 ? worstPct.toFixed(2) : "—",
       sub: "%",
@@ -308,17 +185,16 @@ export const StatsGrid = ({ summary, orders }: StatsGridProps) => {
   const { t } = useDcaLocale();
 
   const cells = useMemo(
-    () =>
-      summary && orders.length > 0
-        ? buildCells(summary, orders, t)
-        : EMPTY_CELLS,
+    () => (summary && orders.length > 0 ? buildCells(summary, orders, t) : []),
     [summary, orders, t],
   );
+
+  if (cells.length === 0) return null;
 
   return (
     <div
       id="dca-stats-grid"
-      className="dca-stats-grid border-border grid grid-cols-2 overflow-hidden rounded-lg border sm:grid-cols-3 lg:grid-cols-5"
+      className="dca-stats-grid border-border grid grid-cols-2 overflow-hidden rounded-lg border lg:grid-cols-4"
       style={{ background: "var(--border)" }}
     >
       {cells.map((s) => (
@@ -326,7 +202,7 @@ export const StatsGrid = ({ summary, orders }: StatsGridProps) => {
           className={`bg-card relative flex flex-col gap-1.5 p-3 sm:p-4 ${s.spark && s.spark.length >= 2 ? "pr-16 sm:pr-20" : ""}`}
           key={s.lbl}
         >
-          <div className="text-muted-foreground relative z-10 text-[10px] font-medium tracking-wider uppercase sm:text-[11px]">
+          <div className="text-muted-foreground relative z-10 text-xs font-medium">
             {s.lbl}
           </div>
           <div
@@ -337,7 +213,7 @@ export const StatsGrid = ({ summary, orders }: StatsGridProps) => {
               {s.sub}
             </span>
           </div>
-          <div className="text-muted-foreground relative z-10 text-[10px] sm:text-[11px]">
+          <div className="text-muted-foreground relative z-10 text-xs">
             {s.foot}
           </div>
           {s.spark && s.spark.length >= 2 && (

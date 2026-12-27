@@ -165,7 +165,7 @@ export function BitkubBuyHistory({
         </Button>
         <span className="text-muted-foreground text-sm" aria-live="polite">
           {history.data?.total
-            ? `แสดง ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, history.data.total)} จาก ${history.data.total} รายการ · หน้า ${page} / ${Math.max(1, history.data.totalPages)}`
+            ? `แสดง ${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, history.data.total)} จาก ${history.data.total} รายการ`
             : `หน้า ${page} / ${Math.max(1, history.data?.totalPages ?? 1)}`}
         </span>
         <Button

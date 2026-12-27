@@ -193,8 +193,8 @@ export function EmojiPickerModal({
         className="border-border/70 bg-card fixed top-1/2 left-1/2 z-60 flex max-h-[90vh] w-[calc(100vw-1.5rem)] max-w-[25rem] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border p-0 shadow-2xl"
       >
         <div className="border-border/60 flex shrink-0 items-center justify-between border-b px-5 py-3.5">
-          <AlertDialogTitle className="text-muted-foreground text-sm font-semibold tracking-[0.2em] uppercase">
-            EMOJI
+          <AlertDialogTitle className="text-base font-semibold">
+            เลือกอีโมจิ
           </AlertDialogTitle>
           <AlertDialogDescription className="sr-only">
             เลือก Emoji สำหรับหมวดหมู่

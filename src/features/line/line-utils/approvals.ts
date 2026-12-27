@@ -102,13 +102,6 @@ export const STATUS_META: Record<
   },
 };
 
-export const SEGMENT_BAR_CLASSES: Record<DisplayApprovalStatus, string> = {
-  PENDING: "bg-amber-400 dark:bg-amber-400/90",
-  APPROVED: "bg-emerald-400 dark:bg-emerald-400/90",
-  REJECTED: "bg-rose-400 dark:bg-rose-400/90",
-  UNREQUESTED: "bg-slate-300 dark:bg-slate-600",
-};
-
 export const SKELETON_ROW_COUNT = 5;
 /** skeleton อยู่ต่อหลัง reveal เพื่อเล่น fade-out ให้จบ (--reveal-dur 400ms + buffer) */
 export const SKELETON_REMOVE_DELAY_MS = 450;
@@ -196,22 +189,3 @@ export const filterApprovalItems = <T extends ApprovalItem>(
     return true;
   });
 };
-
-/** คำขอรออนุมัติล่าสุด (helper นอก component) */
-export const findLatestPending = <T extends ApprovalItem>(
-  items: readonly T[],
-): T | undefined =>
-  [...items]
-    .filter((item) => item.status === "PENDING")
-    .sort(
-      (left, right) =>
-        new Date(right.createdAt).getTime() -
-        new Date(left.createdAt).getTime(),
-    )[0];
-
-/** จำนวนรายการปฏิเสธที่บันทึกเหตุผลไว้ (helper นอก component) */
-export const countRejectedWithReason = (
-  items: readonly ApprovalItem[],
-): number =>
-  items.filter((item) => item.status === "REJECTED" && item.rejectReason)
-    .length;

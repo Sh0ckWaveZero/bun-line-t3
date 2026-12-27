@@ -137,7 +137,7 @@ export const AddSubscriptionModal = ({
       <dialog
         ref={dialogRef}
         aria-labelledby="add-subscription-title"
-        className="flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center"
+        className="flex items-end justify-center bg-black/50 sm:items-center"
         style={{
           /* ✅ UA ของ <dialog> บังคับ width/height: fit-content — ต้องบังคับเต็มจอ
              (โครงเดียวกับ CenteredModal) — showModal ดัน element เข้า top layer
@@ -191,7 +191,7 @@ export const AddSubscriptionModal = ({
             {/* delete confirm */}
             {isEdit && showDeleteConfirm && (
               <DeleteConfirmBlock
-                title="⚠️ ยืนยันการลบ subscription นี้?"
+                title="ยืนยันการลบ subscription นี้?"
                 description="ข้อมูลสมาชิกและการจ่ายเงินทั้งหมดจะถูกลบ"
                 onCancel={() => setShowDeleteConfirm(false)}
                 onDelete={handleDelete}

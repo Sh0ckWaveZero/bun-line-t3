@@ -58,7 +58,7 @@ export function NavDropdown({
               return (
                 <div key={child.id}>
                   <div className="border-border my-1 border-t" />
-                  <div className="text-muted-foreground px-3 py-1 text-xs font-semibold tracking-wider uppercase">
+                  <div className="text-muted-foreground px-3 py-1 text-xs font-semibold">
                     บัญชีส่วนตัว
                   </div>
                   <Link
