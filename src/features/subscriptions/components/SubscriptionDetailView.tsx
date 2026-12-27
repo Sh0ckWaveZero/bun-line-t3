@@ -12,8 +12,10 @@ import { AlertDialogBox, ConfirmDialog } from "@/components/ui/AlertDialog";
 import { SUBSCRIPTION_SERVICE_LABELS } from "@/features/subscriptions/constants";
 import {
   formatBillingMonthThai,
+  formatMonthNameThai,
   getCurrentMonthLabel,
   isBillingMonth,
+  toBillingMonth,
 } from "@/features/subscriptions/helpers";
 import type {
   MonthlySummary,
@@ -236,7 +238,7 @@ function SubscriptionPaymentsSection({
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {isDue
               ? "ยังไม่มีรายการจ่ายเงินสำหรับเดือนนี้"
-              : `เก็บเงินปีละครั้งในเดือน${startDate.toLocaleDateString("th-TH", { month: "long" })}`}
+              : `เก็บเงินปีละครั้งในเดือน${formatMonthNameThai(toBillingMonth(startDate))}`}
           </p>
           {canGenerate && (
             <button

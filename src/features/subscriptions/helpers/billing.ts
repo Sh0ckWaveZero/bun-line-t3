@@ -120,6 +120,10 @@ const THAI_MONTHS = [
   "ธันวาคม",
 ] as const;
 
+export function formatMonthNameThai(billingMonth: string): string {
+  return THAI_MONTHS[Number(billingMonth.slice(5)) - 1] ?? "";
+}
+
 export function formatBillingMonthThai(billingMonth: string): string {
   const [year, month] = billingMonth.split("-").map(Number) as [number, number];
   const thaiYear = year + 543;

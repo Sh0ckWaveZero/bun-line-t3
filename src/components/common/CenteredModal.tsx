@@ -24,12 +24,11 @@ export const CenteredModal: React.FC<CenteredModalProps> = ({
   // 🎯 showModal ให้ focus trap + inert พื้นหลัง + Esc จาก browser เอง
   // (แทน keydown listener + body lock แบบเดิม) — Esc ยิง cancel→close แล้ว
   // hook เรียก onClose ให้
-  const dialogRef = useModalDialog({ isOpen, onClose });
-
-  // คลิกนอกการ์ด (พื้นที่ว่างของ overlay) = ปิด — เทียบเท่าปุ่มคลุมจอโปร่งใสเดิม
-  const handleBackdropClick = (event: React.MouseEvent<HTMLDialogElement>) => {
-    if (event.target === event.currentTarget) onClose();
-  };
+  const dialogRef = useModalDialog({
+    isOpen,
+    onClose,
+    onBackdropClick: onClose,
+  });
 
   // 🔐 SECURITY: ไม่แสดง modal หากไม่เปิดหรือยังไม่พร้อม
   if (!isOpen || !canUsePortal || !portalRoot) return null;
@@ -40,7 +39,6 @@ export const CenteredModal: React.FC<CenteredModalProps> = ({
       className="modal-grid-center"
       aria-labelledby="modal-title"
       aria-describedby="modal-description"
-      onClick={handleBackdropClick}
       style={{
         /* ✅ UA ของ <dialog> บังคับ width/height: fit-content — ต้องบังคับเต็มจอ
            ไม่งั้น dialog จะยึดมุมซ้ายบนขนาดเท่าเนื้อหา แล้ว place-items: center
