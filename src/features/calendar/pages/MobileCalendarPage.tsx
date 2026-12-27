@@ -23,15 +23,13 @@ import {
   type DayEventType,
 } from "@/features/calendar/components/day-event-modal";
 import { HolidayImport } from "@/features/calendar/components/holiday-import";
+import type { HolidayImportRow } from "@/features/calendar/lib/holiday-import";
 import {
   buildLeavePrefill,
   type DayEventLeavePrefill,
 } from "@/features/calendar/lib/day-event-form";
 import { useCalendarMutations } from "@/features/calendar/hooks/useCalendarMutations";
-import {
-  useCalendarData,
-  type CalendarHoliday as Holiday,
-} from "@/features/calendar/hooks/useCalendarData";
+import { useCalendarData } from "@/features/calendar/hooks/useCalendarData";
 import { downloadHolidaysExport } from "@/features/calendar/lib/holiday-export";
 import {
   getFilteredMobileEvents,
@@ -84,7 +82,7 @@ export function MobileCalendarPage() {
     handleWorkModeCancel,
   } = useCalendarMutations(getYear(currentDate));
 
-  const handleImport = async (importedHolidays: Holiday[]) => {
+  const handleImport = async (importedHolidays: HolidayImportRow[]) => {
     if (importedHolidays.length > 0) {
       await refreshCalendarData();
     }
