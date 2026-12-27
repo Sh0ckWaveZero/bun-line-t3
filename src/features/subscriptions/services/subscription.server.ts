@@ -14,6 +14,7 @@ import type {
 import {
   getDueDate,
   getMissingBillingMonths,
+  isBillingMonth,
   toBillingMonth,
 } from "../helpers";
 import type { SubscriptionAccessActor } from "../types";
@@ -229,17 +230,16 @@ export async function generateMissingPayments(
       const existingMonths = Array.from(
         existingMonthsByMember.get(member.id) ?? [],
       );
-      return getMissingBillingMonths(
-        subscription.startDate,
-        existingMonths,
-      ).map((billingMonth) => ({
-        subscriptionId,
-        memberId: member.id,
-        billingMonth,
-        amount: member.shareAmount,
-        dueDate: getDueDate(subscription.billingDay, billingMonth),
-        status: "PENDING" as const,
-      }));
+      return getMissingBillingMonths(subscription.startDate, existingMonths)
+        .filter((billingMonth) => isBillingMonth(billingMonth, subscription))
+        .map((billingMonth) => ({
+          subscriptionId,
+          memberId: member.id,
+          billingMonth,
+          amount: member.shareAmount,
+          dueDate: getDueDate(subscription.billingDay, billingMonth),
+          status: "PENDING" as const,
+        }));
     },
   );
 

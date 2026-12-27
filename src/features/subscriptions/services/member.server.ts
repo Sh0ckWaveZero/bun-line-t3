@@ -12,6 +12,7 @@ import {
   getDueDate,
   getMissingBillingMonths,
   getCurrentMonthLabel,
+  isBillingMonth,
 } from "../helpers";
 
 // ─────────────────────────────────────────────
@@ -100,7 +101,7 @@ export async function addMember(input: CreateMemberInput) {
     const missingMonths = getMissingBillingMonths(
       member.joinedAt,
       [], // ใหม่ทั้งหมด
-    );
+    ).filter((billingMonth) => isBillingMonth(billingMonth, subscription));
     console.log("[addMember] Missing billing months:", missingMonths);
 
     await Promise.all(

@@ -37,6 +37,24 @@ export function toBillingMonth(date: Date): string {
 }
 
 /**
+ * ตรวจสอบว่าเดือนนี้ต้องเก็บเงินสมาชิกหรือไม่
+ * รายเดือนเก็บทุกเดือน รายปีเก็บเฉพาะเดือนที่ตรงกับ startDate ของแต่ละปี
+ */
+export function isBillingMonth(
+  billingMonth: string,
+  {
+    billingCycle,
+    startDate,
+  }: Pick<SubscriptionWithMembers, "billingCycle" | "startDate">,
+): boolean {
+  if (billingCycle === "MONTHLY") return true;
+  const startMonth = toBillingMonth(startDate);
+  return (
+    billingMonth >= startMonth && billingMonth.slice(5) === startMonth.slice(5)
+  );
+}
+
+/**
  * สร้าง billing months ล่วงหน้า N เดือน
  */
 export function getUpcomingBillingMonths(

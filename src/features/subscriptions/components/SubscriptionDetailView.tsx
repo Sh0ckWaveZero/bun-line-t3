@@ -10,7 +10,11 @@ import { PaymentTable } from "./PaymentTable";
 import { ServiceIcon } from "./ServiceIcon";
 import { AlertDialogBox, ConfirmDialog } from "@/components/ui/AlertDialog";
 import { SUBSCRIPTION_SERVICE_LABELS } from "@/features/subscriptions/constants";
-import { formatBillingMonthThai } from "@/features/subscriptions/helpers";
+import {
+  formatBillingMonthThai,
+  getCurrentMonthLabel,
+  isBillingMonth,
+} from "@/features/subscriptions/helpers";
 import type {
   MonthlySummary,
   SubscriptionMember,
@@ -181,6 +185,7 @@ function nextMonth(billingMonth: string): string {
 }
 
 interface SubscriptionPaymentsSectionProps {
+  subscription: SubscriptionWithMembers;
   isAdmin: boolean;
   detailLoading: boolean;
   payments: SubscriptionPayment[];
@@ -198,6 +203,7 @@ interface SubscriptionPaymentsSectionProps {
 }
 
 function SubscriptionPaymentsSection({
+  subscription,
   isAdmin,
   detailLoading,
   payments,
@@ -213,34 +219,51 @@ function SubscriptionPaymentsSection({
   onEdit,
   onDelete,
 }: SubscriptionPaymentsSectionProps) {
+  const isYearly = subscription.billingCycle === "YEARLY";
+  const startDate = new Date(subscription.startDate);
+  const isDue = isBillingMonth(billingMonth, {
+    billingCycle: subscription.billingCycle,
+    startDate,
+  });
+  // The API only generates next month's payments, so a yearly plan can use the
+  // button only while viewing that month.
+  const canGenerate =
+    !isYearly || (isDue && billingMonth === nextMonth(getCurrentMonthLabel()));
+
   return (
     <>
       {isAdmin && payments.length === 0 && (
         <div className="mb-5 rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-6 text-center dark:border-gray-700 dark:bg-gray-800">
-          <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">
-            ยังไม่มีรายการจ่ายเงินสำหรับเดือนนี้
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {isDue
+              ? "ยังไม่มีรายการจ่ายเงินสำหรับเดือนนี้"
+              : `เก็บเงินปีละครั้งในเดือน${startDate.toLocaleDateString("th-TH", { month: "long" })}`}
           </p>
-          <button
-            type="button"
-            onClick={onGeneratePayments}
-            disabled={isGeneratingPayments}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500"
-          >
-            {isGeneratingPayments ? (
-              <>
-                <RefreshCw className="h-4 w-4 animate-spin" />
-                กำลังสร้าง...
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4" />
-                สร้างรายการจ่ายเงิน
-              </>
-            )}
-          </button>
-          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-            ดึงข้อมูลสมาชิกทั้งหมดมาสร้าง payment อัตโนมัติ
-          </p>
+          {canGenerate && (
+            <>
+              <button
+                type="button"
+                onClick={onGeneratePayments}
+                disabled={isGeneratingPayments}
+                className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500"
+              >
+                {isGeneratingPayments ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    กำลังสร้าง...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4" />
+                    สร้างรายการจ่ายเงิน
+                  </>
+                )}
+              </button>
+              <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                ดึงข้อมูลสมาชิกทั้งหมดมาสร้าง payment อัตโนมัติ
+              </p>
+            </>
+          )}
         </div>
       )}
 
@@ -585,6 +608,7 @@ export function SubscriptionDetailView({
       />
 
       <SubscriptionPaymentsSection
+        subscription={subscription}
         isAdmin={isAdmin}
         detailLoading={detailLoading}
         payments={payments}
