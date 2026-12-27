@@ -140,7 +140,7 @@ function toMethod(value: string): CronHttpMethod {
 
 function makeCronJob(record: CronJobRecord, now: Date): CronJob {
   const latestExecution = record.executions[0];
-  const history = record.executions.slice().reverse();
+  const history = record.executions.toReversed();
   const runDetails: CronJobRunDetail[] = history.map((execution) => ({
     id: execution.id,
     status: toRunStatus(execution.status),

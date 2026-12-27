@@ -94,69 +94,73 @@ const RoomActionsMenu = ({
   if (!isJoined) return null;
   return (
     <Popover>
-    {/* Tooltip ครอบนอก — trigger ทั้งสอง (tooltip + popover) ต้อง asChild chain ลงปุ่มเดียวกัน
+      {/* Tooltip ครอบนอก — trigger ทั้งสอง (tooltip + popover) ต้อง asChild chain ลงปุ่มเดียวกัน
         ห้ามให้ asChild ครอบ <Tooltip> เพราะเป็น context ไม่มี DOM node (ref/handler ผูกไม่ได้ = กดไม่ได้) */}
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            id="poker-more-actions"
-            aria-label="More actions"
-            aria-haspopup="menu"
-            className="w-9 px-0"
-          >
-            <PixelList aria-hidden="true" />
-          </Button>
-        </PopoverTrigger>
-      </TooltipTrigger>
-      <TooltipContent side="top" className="poker-tooltip-soft">
-        More actions
-      </TooltipContent>
-    </Tooltip>
-    <PopoverContent
-      id="poker-more-panel"
-      align="end"
-      className="poker-menu-pixel w-56 p-1"
-    >
-      <div className="flex flex-col gap-1">
-        {isJoined && me ? (
-          <NameEditor currentName={me.name} isBusy={isBusy} onSave={onRename} />
-        ) : null}
-        {isJoined && me ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            id="poker-switch-role"
-            disabled={isRevealed}
-            aria-describedby={isRevealed ? "poker-role-hint" : undefined}
-            className="w-full justify-start"
-            onClick={() =>
-              onSwitchRole(me.role === "voter" ? "spectator" : "voter")
-            }
-          >
-            <PixelSwap aria-hidden="true" />
-            {me.role === "voter" ? "Become spectator" : "Become voter"}
-          </Button>
-        ) : null}
-        {isJoined ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            id="poker-leave-room"
-            className="w-full justify-start"
-            onClick={onLeave}
-          >
-            <PixelLogout aria-hidden="true" />
-            Leave room
-          </Button>
-        ) : null}
-      </div>
-    </PopoverContent>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              id="poker-more-actions"
+              aria-label="More actions"
+              aria-haspopup="menu"
+              className="w-9 px-0"
+            >
+              <PixelList aria-hidden="true" />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="poker-tooltip-soft">
+          More actions
+        </TooltipContent>
+      </Tooltip>
+      <PopoverContent
+        id="poker-more-panel"
+        align="end"
+        className="poker-menu-pixel w-56 p-1"
+      >
+        <div className="flex flex-col gap-1">
+          {isJoined && me ? (
+            <NameEditor
+              currentName={me.name}
+              isBusy={isBusy}
+              onSave={onRename}
+            />
+          ) : null}
+          {isJoined && me ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              id="poker-switch-role"
+              disabled={isRevealed}
+              aria-describedby={isRevealed ? "poker-role-hint" : undefined}
+              className="w-full justify-start"
+              onClick={() =>
+                onSwitchRole(me.role === "voter" ? "spectator" : "voter")
+              }
+            >
+              <PixelSwap aria-hidden="true" />
+              {me.role === "voter" ? "Become spectator" : "Become voter"}
+            </Button>
+          ) : null}
+          {isJoined ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              id="poker-leave-room"
+              className="w-full justify-start"
+              onClick={onLeave}
+            >
+              <PixelLogout aria-hidden="true" />
+              Leave room
+            </Button>
+          ) : null}
+        </div>
+      </PopoverContent>
     </Popover>
   );
 };
@@ -363,9 +367,7 @@ const PlanningPokerRoomHeader = ({
   <header id="poker-room-header" className="space-y-2">
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div>
-        <p className="text-muted-foreground text-xs">
-          Room code
-        </p>
+        <p className="text-muted-foreground text-xs">Room code</p>
         <h1
           className="font-mono text-2xl font-bold tracking-widest sm:text-3xl"
           aria-label={`Planning Poker room code ${room.code.split("").join(" ")}`}
@@ -536,8 +538,8 @@ const PlayersCard = ({
             <ul id="poker-player-cards" className="poker-player-fan">
               {/* ผู้โหวตมาก่อน spectator ท้ายสุดเสมอ (คงลำดับเข้าห้องภายในกลุ่ม) — แถวอ่านเป็น
                   "คนโหวต" แล้วตามด้วย "คนดู" ตรงกับ Voted x/y ที่นับเฉพาะ voter */}
-              {[...room.participants]
-                .sort(
+              {room.participants
+                .toSorted(
                   (a, b) =>
                     (a.role === "voter" ? 0 : 1) - (b.role === "voter" ? 0 : 1),
                 )
@@ -728,7 +730,10 @@ export const PlanningPokerRoomPage = () => {
         onSaveStory={handleSaveStory}
       />
 
-      <div className="flex flex-wrap items-center justify-center gap-3"><AuraThemeSelector /><SoundToggle /></div>
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <AuraThemeSelector />
+        <SoundToggle />
+      </div>
 
       {poker.actionError ? (
         <p

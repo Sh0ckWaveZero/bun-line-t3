@@ -39,7 +39,7 @@ const isValidDate = (dateString: string): boolean => {
 export const buildHoursChartData = (
   records: AttendanceRecord[],
 ): { points: LineChartPoint[]; compactLabels: string[] } => {
-  const sortedRecords = [...records].sort((a, b) => {
+  const sortedRecords = records.toSorted((a, b) => {
     const dateA = new Date(a.workDate);
     const dateB = new Date(b.workDate);
 

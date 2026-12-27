@@ -7,15 +7,13 @@ export function useMonthlyCharts(currentMonth: string, enabled: boolean) {
     queryKey: ["expenses-multi-month", currentMonth],
     queryFn: async () => {
       const months = getPastMonths(6, currentMonth);
-      const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 8000);
       const res = await fetch(
         `/api/expenses/summary?months=${months.join(",")}`,
         {
           cache: "no-store",
-          signal: controller.signal,
+          signal: AbortSignal.timeout(8000),
         },
-      ).finally(() => window.clearTimeout(timeoutId));
+      );
       if (!res.ok) return [];
       const json = (await res.json()) as { data?: MonthlySummary[] };
       return (json.data ?? []).filter(

@@ -283,7 +283,7 @@ export const DcaRecordsTable = ({
 
   const enrichedRows: EnrichedRow[] = useMemo(() => {
     if (!currentPrice || orders.length === 0) return [];
-    const sorted = [...orders].sort(
+    const sorted = orders.toSorted(
       (a, b) =>
         new Date(a.executedAt).getTime() - new Date(b.executedAt).getTime(),
     );
