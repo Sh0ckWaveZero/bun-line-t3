@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X, Calendar as CalendarIcon } from "lucide-react";
@@ -13,6 +12,7 @@ import {
 } from "@/features/calendar/components/day-event-modal-panels";
 import { DayEventModalTabs } from "@/features/calendar/components/day-event-modal-tabs";
 import { useDialogExit } from "@/features/calendar/hooks/useDialogExit";
+import { useDayEventTabsMotion } from "@/features/calendar/hooks/useDayEventTabsMotion";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import {
   dayEventFormSchema,
@@ -57,6 +57,24 @@ interface DayEventModalProps {
   initialLeave?: DayEventLeavePrefill;
 }
 
+const getDefaultValues = (
+  eventType: DayEventType,
+  selectedDate?: string,
+  leave?: DayEventLeavePrefill,
+): DayEventFormValues => ({
+  eventType,
+  date: selectedDate ? (parseDateStr(selectedDate) ?? null) : null,
+  leaveType: leave?.leaveType ?? "personal",
+  reason: leave?.reason ?? "",
+  noteWfh: "",
+  noteOnsite: "",
+  nameThai: "",
+  nameEnglish: "",
+  holidayType: "national",
+  year: selectedDate ? (selectedDate.split("-")[0] ?? "") : "",
+  description: "",
+});
+
 export function DayEventModal({
   isOpen,
   onClose,
@@ -76,87 +94,11 @@ export function DayEventModal({
     formState: { errors, isSubmitting },
   } = useForm<DayEventFormValues, undefined, DayEventFormValues>({
     resolver: zodResolver(dayEventFormSchema),
-    defaultValues: {
-      eventType: initialType,
-      date: selectedDate ? (parseDateStr(selectedDate) ?? null) : null,
-      leaveType: initialLeave?.leaveType ?? "personal",
-      reason: initialLeave?.reason ?? "",
-      noteWfh: "",
-      noteOnsite: "",
-      nameThai: "",
-      nameEnglish: "",
-      holidayType: "national",
-      year: selectedDate ? (selectedDate.split("-")[0] ?? "") : "",
-      description: "",
-    },
+    defaultValues: getDefaultValues(initialType, selectedDate, initialLeave),
   });
 
-  const tabsBarRef = useRef<HTMLDivElement | null>(null);
-  const pillRef = useRef<HTMLSpanElement | null>(null);
-  const panelsRef = useRef<HTMLDivElement | null>(null);
-
-  // tabs-sliding (transitions.dev) — JS เขียนตำแหน่งแท็บ active ลง pill inline, CSS เป็นคน tween
-  const movePillTo = useCallback((tab: HTMLElement, animate: boolean) => {
-    const pill = pillRef.current;
-    if (!pill) return;
-    if (!animate) {
-      // snap ก่อนเฟรมแรก/หลัง resize — ระงับ transition ชั่วคราวกัน pill เลื่อนโผล่
-      const prevTransition = pill.style.transition;
-      pill.style.transition = "none";
-      pill.style.transform = `translateX(${tab.offsetLeft}px)`;
-      pill.style.width = `${tab.offsetWidth}px`;
-      void pill.offsetWidth;
-      pill.style.transition = prevTransition;
-    } else {
-      pill.style.transform = `translateX(${tab.offsetLeft}px)`;
-      pill.style.width = `${tab.offsetWidth}px`;
-    }
-  }, []);
-
-  const movePillToSelected = useCallback(
-    (animate: boolean) => {
-      const selected = tabsBarRef.current?.querySelector<HTMLButtonElement>(
-        '.t-tab[aria-selected="true"]',
-      );
-      if (selected) movePillTo(selected, animate);
-    },
-    [movePillTo],
-  );
-
-  // วัดความสูงของแท็บที่ต้องการแล้วเขียน height ให้ container — CSS tween กันการ์ดเด้งขึ้นลง
-  const snapPanelHeight = useCallback((type?: DayEventType) => {
-    const container = panelsRef.current;
-    if (!container) return;
-    const panel = container.querySelector<HTMLElement>(
-      type
-        ? `.t-tabs-panel[data-type="${type}"]`
-        : '.t-tabs-panel[data-active="true"]',
-    );
-    if (panel) {
-      container.style.height = `${panel.offsetHeight}px`;
-    }
-  }, []);
-
-  // ครั้งแรก snap ทันทีก่อน paint — การสลับแท็บเลื่อนแบบ animate ที่ click handler เลย
-  useLayoutEffect(() => {
-    movePillToSelected(false);
-    snapPanelHeight();
-  }, [movePillToSelected, snapPanelHeight]);
-
-  // handler ล่าสุดผ่าน ref — ผูก resize listener ครั้งเดียว ไม่ re-subscribe
-  const resizeSyncRef = useRef<() => void>(() => {});
-  useEffect(() => {
-    resizeSyncRef.current = () => {
-      movePillToSelected(false);
-      snapPanelHeight();
-    };
-  });
-
-  useEffect(() => {
-    const handleResize = () => resizeSyncRef.current();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  const { tabsBarRef, pillRef, panelsRef, movePillTo, snapPanelHeight } =
+    useDayEventTabsMotion();
 
   const { isClosing, requestClose } = useDialogExit(onClose);
 

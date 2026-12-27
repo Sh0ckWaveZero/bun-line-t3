@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  SUMMARY_CARD_SPANS,
+  SUMMARY_GRID_CLASS,
+} from "@/features/attendance/constants/summary-grid";
 import { useEffect, useState } from "react";
 import {
   AttendanceSummaryCards,
@@ -8,8 +12,6 @@ import {
   EditAttendanceModal,
   ErrorMessage,
   MonthSelector,
-  SUMMARY_CARD_SPANS,
-  SUMMARY_GRID_CLASS,
   UserInfoCard,
 } from "@/features/attendance/components";
 import { useAttendanceReport } from "@/features/attendance/hooks/useAttendanceReport";

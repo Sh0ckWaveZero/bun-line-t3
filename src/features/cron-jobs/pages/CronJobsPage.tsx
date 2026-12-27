@@ -481,9 +481,13 @@ function DialogShell({
   wide?: boolean;
 }) {
   // showModal ให้ focus trap + inert พื้นหลัง + Esc + คืน focus จาก browser เอง
-  // (แทน focus trap มือ + keydown listener เดิม) — คลิกนอกการ์ด (::backdrop)
-  // ปิดผ่าน onClick ที่ target === dialog
-  const dialogRef = useModalDialog({ isOpen: open, onClose });
+  // (แทน focus trap มือ + keydown listener เดิม) — padding อยู่ที่ div ข้างใน
+  // เพื่อให้คลิกขอบการ์ดไม่นับเป็นคลิกฉากหลัง
+  const dialogRef = useModalDialog({
+    isOpen: open,
+    onClose,
+    onBackdropClick: onClose,
+  });
 
   if (!open) return null;
 
@@ -492,44 +496,43 @@ function DialogShell({
       ref={dialogRef}
       tabIndex={-1}
       className={cn(
-        "fixed max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-inherit shadow-2xl backdrop:bg-slate-950/45 dark:border-white/[0.1] dark:bg-[#17191c]",
+        "fixed max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-inherit shadow-2xl backdrop:bg-slate-950/45 dark:border-white/[0.1] dark:bg-[#17191c]",
         wide
           ? "w-[min(calc(100vw-2rem),48rem)]"
           : "w-[min(calc(100vw-2rem),32rem)]",
       )}
       aria-labelledby="cron-dialog-title"
       aria-describedby={description ? "cron-dialog-description" : undefined}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
     >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2
-            id="cron-dialog-title"
-            className="text-lg font-semibold text-slate-900 dark:text-white"
-          >
-            {title}
-          </h2>
-          {description && (
-            <p
-              id="cron-dialog-description"
-              className="mt-1 text-xs leading-5 text-slate-500"
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2
+              id="cron-dialog-title"
+              className="text-lg font-semibold text-slate-900 dark:text-white"
             >
-              {description}
-            </p>
-          )}
+              {title}
+            </h2>
+            {description && (
+              <p
+                id="cron-dialog-description"
+                className="mt-1 text-xs leading-5 text-slate-500"
+              >
+                {description}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="ปิดหน้าต่าง"
+            className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:hover:bg-white/[0.08] dark:hover:text-slate-200"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="ปิดหน้าต่าง"
-          className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none dark:hover:bg-white/[0.08] dark:hover:text-slate-200"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
+        <div className="mt-5">{children}</div>
       </div>
-      <div className="mt-5">{children}</div>
     </dialog>
   );
 }

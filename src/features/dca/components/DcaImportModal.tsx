@@ -47,7 +47,11 @@ export const DcaImportModal = ({ onClose, onSuccess }: DcaImportModalProps) => {
 
   // 🎯 showModal ให้ focus trap + inert พื้นหลัง + Esc จาก browser เอง (parent
   // render แบบ conditional จึงมาต์เปิดเสมอ) — Esc ยิง cancel→close เรียก onClose ให้
-  const dialogRef = useModalDialog({ isOpen: true, onClose });
+  const dialogRef = useModalDialog({
+    isOpen: true,
+    onClose,
+    onBackdropClick: onClose,
+  });
 
   // ─── File handling ────────────────────────────────────────────────────────
 
@@ -143,10 +147,6 @@ export const DcaImportModal = ({ onClose, onSuccess }: DcaImportModalProps) => {
         maxHeight: "none",
         border: 0,
         color: "inherit",
-      }}
-      onClick={(event) => {
-        // คลิกนอกการ์ด (พื้นที่ว่างของ overlay) = ปิด — เทียบเท่าปุ่มคลุมจอเดิม
-        if (event.target === event.currentTarget) onClose();
       }}
     >
       <Card id="dca-import-modal" className="border-border w-full max-w-md">

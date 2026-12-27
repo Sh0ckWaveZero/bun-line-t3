@@ -12,17 +12,20 @@ function DialogHarness({
   isOpen,
   onClose,
   onCancel,
+  onBackdropClick,
   blockEscape,
 }: {
   isOpen: boolean;
   onClose?: () => void;
   onCancel?: () => void;
+  onBackdropClick?: () => void;
   blockEscape?: boolean;
 }) {
   const dialogRef = useModalDialog({
     isOpen,
     onClose: onClose ?? (() => {}),
     onCancel,
+    onBackdropClick,
     blockEscape,
   });
   return isOpen ? (
@@ -128,5 +131,19 @@ describe("useModalDialog", () => {
 
     fireClose(findByDialog());
     expect(calls).toEqual(["ใหม่"]);
+  });
+
+  it("คลิกตัว dialog → onBackdropClick แต่คลิกเนื้อหาข้างในไม่เรียก", () => {
+    let clicked = 0;
+    render(
+      <DialogHarness isOpen={true} onBackdropClick={() => void clicked++} />,
+    );
+    const dialog = findByDialog();
+
+    dialog.querySelector("button")!.click();
+    expect(clicked).toBe(0);
+
+    dialog.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    expect(clicked).toBe(1);
   });
 });
