@@ -45,23 +45,21 @@
 }
 
 /* Dark mode support */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-primary: #1f2937;
-    --bg-secondary: #111827;
-    --bg-tertiary: #0f172a;
-    --bg-hover: rgba(255, 255, 255, 0.04);
+.dark {
+  --bg-primary: #1f2937;
+  --bg-secondary: #111827;
+  --bg-tertiary: #0f172a;
+  --bg-hover: rgba(255, 255, 255, 0.04);
 
-    --text-primary: #f9fafb;
-    --text-secondary: #d1d5db;
-    --text-muted: #9ca3af;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
 
-    --border-light: #374151;
-    --border-medium: #4b5563;
+  --border-light: #374151;
+  --border-medium: #4b5563;
 
-    --profit-green-glow: rgba(16, 185, 129, 0.2);
-    --loss-red-glow: rgba(239, 68, 68, 0.2);
-  }
+  --profit-green-glow: rgba(16, 185, 129, 0.2);
+  --loss-red-glow: rgba(239, 68, 68, 0.2);
 }
 
 /* ========================
