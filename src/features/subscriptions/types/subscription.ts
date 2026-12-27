@@ -74,6 +74,7 @@ export interface UpdateSubscriptionInput {
   currency?: string;
   billingDay?: number;
   isActive?: boolean;
+  startDate?: Date;
   endDate?: Date | null;
   logoUrl?: string | null;
   note?: string | null;

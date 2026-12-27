@@ -183,6 +183,7 @@ export async function updateSubscription(
       ...(input.currency !== undefined && { currency: input.currency }),
       ...(input.billingDay !== undefined && { billingDay: input.billingDay }),
       ...(input.isActive !== undefined && { isActive: input.isActive }),
+      ...(input.startDate !== undefined && { startDate: input.startDate }),
       ...(input.endDate !== undefined && { endDate: input.endDate }),
       ...(input.logoUrl !== undefined && { logoUrl: input.logoUrl }),
       ...(input.note !== undefined && { note: input.note }),
